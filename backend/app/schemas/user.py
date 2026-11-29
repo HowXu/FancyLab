@@ -26,6 +26,7 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# 实际上后端是可以通用一种UserUpdateRequest schema的 但是我希望admin是专用的
 class UserUpdateRequest(BaseModel):
     name: str | None = None
     email: str | None = None

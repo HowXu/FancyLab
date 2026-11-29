@@ -101,3 +101,107 @@ def test_admin_list(client, params, total, usernames):
     assert page["total"] == total
     assert [row["username"] for row in page["list"]] == usernames
     assert all("password" not in row for row in page["list"])
+
+
+NEW_URL = "/api/admin/new"
+NEW_USER = {"username": "new-student", "password": TEST_PASSWORD, "name": "新学生"}
+UPDATE = {"name": "新昵称", "role": "admin", "status": 0}
+
+
+def success(response):
+    assert response.status_code == 200
+    body = response.json()
+    assert body["code"] == 200, body
+    return body["data"]
+
+
+def find_users(client, headers, username):
+    return success(
+        client.get(LIST_URL, headers=headers, params={"keywords": username})
+    )["list"]
+
+
+def test_admin_create_update_delete(client):
+    headers = login(client, "manager")
+    created = success(client.post(NEW_URL, headers=headers, json=NEW_USER))
+    assert created["username"] == NEW_USER["username"]
+    assert created["name"] == NEW_USER["name"]
+    assert (created["role"], created["status"]) == ("student", 1)
+    assert "password" not in created
+    login(client, NEW_USER["username"])  # 创建时存入的密码能通过真实登录校验
+    uid = created["id"]
+
+    updated = success(
+        client.put(f"/api/admin/update/{uid}", headers=headers, json=UPDATE)
+    )
+    assert updated == {**created, **UPDATE}
+    assert find_users(client, headers, NEW_USER["username"]) == [updated]
+
+    assert success(client.delete(f"/api/admin/delete/{uid}", headers=headers)) is None
+    assert find_users(client, headers, NEW_USER["username"]) == []
+
+
+def test_create_with_only_required_fields(client):
+    headers = login(client, "manager")
+    body = {"username": "minimal", "password": TEST_PASSWORD}
+    created = success(client.post(NEW_URL, headers=headers, json=body))
+    assert created["username"] == body["username"]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "payload", "message"),
+    [
+        ("POST", NEW_URL, {**NEW_USER, "username": "bob"}, "账号已存在"),
+        ("PUT", "/api/admin/update/999", UPDATE, "用户不存在"),
+        ("DELETE", "/api/admin/delete/999", None, "用户不存在"),
+    ],
+)
+def test_admin_write_business_errors(client, method, path, payload, message):
+    response = client.request(
+        method, path, headers=login(client, "manager"), json=payload
+    )
+    assert response.status_code == 200
+    assert response.json() == {"code": 500, "message": message, "data": None}
+
+
+def test_admin_cannot_delete_self(client):
+    headers = login(client, "manager")
+    [manager] = find_users(client, headers, "manager")
+    response = client.delete(f"/api/admin/delete/{manager['id']}", headers=headers)
+    assert response.status_code == 200
+    assert response.json() == {
+        "code": 500,
+        "message": "不能删除当前登录的账号",
+        "data": None,
+    }
+    assert find_users(client, headers, "manager") == [manager]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "payload"),
+    [
+        ("POST", NEW_URL, NEW_USER),
+        ("PUT", "/api/admin/update/2", UPDATE),
+        ("DELETE", "/api/admin/delete/2", None),
+    ],
+)
+@pytest.mark.parametrize("actor", [None, "bob"], ids=["anonymous", "student"])
+def test_write_requires_admin(client, actor, method, path, payload):
+    headers = login(client, actor) if actor else {}
+    response = client.request(method, path, headers=headers, json=payload)
+    assert response.status_code == (200 if actor else 401)
+    assert response.json()["code"] == (403 if actor else 401)
+
+
+@pytest.mark.parametrize(
+    ("path", "method", "payload"),
+    [
+        (NEW_URL, "POST", {**NEW_USER, "role": "invalid"}),
+        ("/api/admin/update/2", "PUT", {**UPDATE, "status": 9}),
+    ],
+)
+def test_write_rejects_invalid_enums(client, path, method, payload):
+    response = client.request(
+        method, path, headers=login(client, "manager"), json=payload
+    )
+    assert response.status_code == 422

@@ -84,3 +84,15 @@ export interface UserPageListResponse {
         total: number
     }
 }
+
+export interface AdminCreateUserRequest extends UpdateUserInfoRequest {
+    username: string
+    password: string
+    role?: UserInfo['role']
+    status?: UserInfo['status']
+}
+
+export interface AdminUserUpdateRequest extends UpdateUserInfoRequest {
+    role: UserInfo['role']
+    status: UserInfo['status']
+}
