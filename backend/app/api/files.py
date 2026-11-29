@@ -11,7 +11,7 @@ from app.config import ALLOWED_EXTENSIONS, MAX_FILE_SIZE, UPLOAD_DIR
 
 router = APIRouter(prefix="/files", tags=["文件管理"])
 
-
+@router.post("/upload")
 def upload(file: UploadFile):
     if not file.filename:
         raise ServiceException("文件名不能为空")

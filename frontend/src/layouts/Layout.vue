@@ -9,14 +9,18 @@
                     </div>
                 </div>
                 <div>
-                    <el-dropdown>
-                        <div style="display: flex; align-items: center; cursor: pointer;">
-                            <img src="@/assets/imgs/logo.png" style="width: 30px; border-radius: 50%;" alt="" />
-                            <div style="margin-left: 3px;">管理员</div>
+                    <el-dropdown @command="handleCommand">
+                        <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <img v-if="userInfo?.avatar" :src="userInfo.avatar"
+                                style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; object-fit: cover;"
+                                alt="" />
+                            <span>{{ userInfo?.name }}</span>
                         </div>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item @click='handleLogout'>退出登录</el-dropdown-item>
+                                <el-dropdown-item command='handleProfile'>个人中心</el-dropdown-item>
+                                <el-dropdown-item command='handlePassword'>修改密码</el-dropdown-item>
+                                <el-dropdown-item command='handleLogout'>退出登录</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
@@ -58,12 +62,22 @@
 <script setup lang="ts">
 import router from '@/router';
 import { logout } from '@/utils/auth';
+import { useUser } from '@/utils/user';
 import { Menu as IconMenu, House, Setting, User } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus';
 
-const handleLogout = function () {
-    logout()
-    ElMessage.success('您已退出登录')
-    router.push('/login')
+
+const handleCommand = (command: string) => {
+    if (command === 'handleLogout') {
+        logout()
+        ElMessage.success('您已退出登录')
+        router.push('/login')
+    } else if (command === 'handleProfile') {
+        router.push('/profile')
+    } else if (command === 'handlePassword'){
+        router.push('/password')
+    }
 }
+
+const { userInfo } = useUser()
 </script>

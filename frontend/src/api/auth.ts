@@ -1,4 +1,4 @@
-import type { LoginData, LoginResult, RegisterData, RegisterResult } from "@/models/defination";
+import type { LoginData, LoginResult, RegisterData, EmptyResult } from "@/models/defination";
 import request from "@/utils/request";
 
 export function loginApi(data: LoginData) {
@@ -10,7 +10,7 @@ export function loginApi(data: LoginData) {
 }
 
 export function registerApi(data: RegisterData) {
-    return request<RegisterResult, RegisterResult, RegisterData>({
+    return request<EmptyResult, EmptyResult, RegisterData>({
         url: '/api/auth/register',
         method: 'POST',
         data: data

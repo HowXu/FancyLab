@@ -20,6 +20,19 @@ class UserResponse(BaseModel):
     role: UserRole
     phone: str | None = None
     email: str | None = None
+    avatar: str | None = None
     status: UserStatus
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserUpdateRequest(BaseModel):
+    name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    avatar: str | None = None
+
+class PasswordUpdateRequest(BaseModel):
+    old_password: str
+    new_password: str
+

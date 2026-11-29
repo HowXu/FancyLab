@@ -7,6 +7,7 @@ export interface UserInfo {
     status: 0 | 1
     phone: string | null
     email: string | null
+    avatar: string | null
 }
 
 export interface AccountSessionData {
@@ -14,26 +15,57 @@ export interface AccountSessionData {
     user: UserInfo
 }
 
-export interface LoginData{
+export interface LoginData {
     username: string
     password: string
 }
 
-export interface LoginResult{
+export interface LoginResult {
     code: number
     message: string
     data: AccountSessionData | null
 }
 
-export interface RegisterData{
+export interface RegisterData {
     username: string
     password: string
     name: string
 }
 
 
-export interface RegisterResult{
+export interface EmptyResult{
     code: number
     message: string
     data: null
+}
+
+export interface UserInfoResult {
+    code: number
+    message: string
+    data: UserInfo | null
+}
+
+export interface UpdateUserInfoRequest {
+    name?: string | null
+    email?: string | null
+    phone?: string | null
+    avatar?: string | null
+}
+
+export interface UploadFileResult {
+    code: number
+    message: string
+    data: FileReturn | null
+}
+
+export interface FileReturn {
+    original_name: string
+    disk_name: string
+    size: number | null
+    url: string
+}
+
+export interface UpdatePasswordRequest{
+    old_password: string
+    new_password: string
 }
