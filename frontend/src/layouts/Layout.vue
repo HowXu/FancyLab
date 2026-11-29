@@ -28,7 +28,7 @@
             </el-header>
             <el-container>
                 <el-aside width='220px'>
-                    <el-menu router style="height: 100%" default-active="/home">
+                    <el-menu router style="height: 100%" :default-active="$route.path">
                         <el-menu-item index="/home">
                             <el-icon> <icon-menu /></el-icon>
                             <span>系统首页</span>
@@ -45,7 +45,7 @@
                             </el-icon>
                             <span>设备列表管理</span>
                         </el-menu-item>
-                        <el-menu-item index="/user">
+                        <el-menu-item v-if="userInfo?.role === 'admin'" index="/user">
                             <el-icon>
                                 <User />
                             </el-icon>

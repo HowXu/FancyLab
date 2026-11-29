@@ -33,7 +33,7 @@ export interface RegisterData {
 }
 
 
-export interface EmptyResult{
+export interface EmptyResult {
     code: number
     message: string
     data: null
@@ -65,7 +65,22 @@ export interface FileReturn {
     url: string
 }
 
-export interface UpdatePasswordRequest{
+export interface UpdatePasswordRequest {
     old_password: string
     new_password: string
+}
+
+export interface UserPageListRequest {
+    page?: number,
+    page_size?: number,
+    keywords?: string
+}
+
+export interface UserPageListResponse {
+    code: number
+    message: string
+    data?: {
+        list: UserInfo[]
+        total: number
+    }
 }

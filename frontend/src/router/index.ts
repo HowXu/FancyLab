@@ -27,6 +27,10 @@ const router = createRouter({
                 name: 'Lab',
                 component: () => import('@/views/Lab.vue')
             }, {
+                path: 'user',
+                name: 'User',
+                component: () => import('@/views/User.vue')
+            }, {
                 path: 'profile',
                 name: 'Profile',
                 component: () => import('@/views/Profile.vue')
