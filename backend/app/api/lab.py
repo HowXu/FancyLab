@@ -15,7 +15,7 @@ router = APIRouter(prefix="/lab", tags=["实验室管理"])
 
 @router.get("/list")
 def get_lab_list(
-    cur: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
     page: int = 1,
     page_size: int = 10,
@@ -27,7 +27,7 @@ def get_lab_list(
 
 @router.post("/create")
 def create_lab(
-    cur: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
     data: LabCreateRequest,
 ):
@@ -37,7 +37,7 @@ def create_lab(
 
 @router.put("/update/{lab_id}")
 def update_lab(
-    cur: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
     lab_id: int,
     data: LabUpdateRequest,
@@ -48,9 +48,11 @@ def update_lab(
 
 @router.delete("/delete/{lab_id}")
 def delete_lab(
-    cur: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
     lab_id: int,
 ):
-    res = lab_service.delete_lab(db, lab_id)
-    return Response.success("删除成功")
+    if lab_service.delete_lab(db, lab_id):
+        return Response.success("删除成功")
+    
+

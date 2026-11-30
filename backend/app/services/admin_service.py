@@ -72,3 +72,4 @@ def delete_user(db: Session, user_id: int, cur: User):
         raise ServiceException("用户不存在")
     db.delete(user)
     db.commit()
+    return True

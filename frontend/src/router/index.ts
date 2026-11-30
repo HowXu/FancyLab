@@ -7,39 +7,50 @@ const router = createRouter({
         {
             path: '/register',
             name: 'Register',
-            component: () => import('@/layouts/Register.vue')
+            component: () => import('@/layouts/Register.vue'),
         },
         {
             path: '/login',
             name: 'Login',
-            component: () => import('@/layouts/Login.vue')
+            component: () => import('@/layouts/Login.vue'),
         },
         {
             path: '/',
             name: 'Layout',
             component: () => import('@/layouts/Layout.vue'),
-            children: [{
-                path: 'home',
-                name: 'Home',
-                component: () => import('@/views/Home.vue')
-            }, {
-                path: 'lab',
-                name: 'Lab',
-                component: () => import('@/views/Lab.vue')
-            }, {
-                path: 'user',
-                name: 'User',
-                component: () => import('@/views/User.vue')
-            }, {
-                path: 'profile',
-                name: 'Profile',
-                component: () => import('@/views/Profile.vue')
-            }, {
-                path: 'password',
-                name: 'Password',
-                component: () => import('@/views/Password.vue')
-            }]
-        }
+            children: [
+                {
+                    path: 'home',
+                    name: 'Home',
+                    component: () => import('@/views/Home.vue'),
+                },
+                {
+                    path: 'lab',
+                    name: 'Lab',
+                    component: () => import('@/views/Lab.vue'),
+                },
+                {
+                    path: 'equipment',
+                    name: 'Equipment',
+                    component: () => import('@/views/Equipment.vue'),
+                },
+                {
+                    path: 'user',
+                    name: 'User',
+                    component: () => import('@/views/User.vue'),
+                },
+                {
+                    path: 'profile',
+                    name: 'Profile',
+                    component: () => import('@/views/Profile.vue'),
+                },
+                {
+                    path: 'password',
+                    name: 'Password',
+                    component: () => import('@/views/Password.vue'),
+                },
+            ],
+        },
     ],
 })
 

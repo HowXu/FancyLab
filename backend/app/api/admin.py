@@ -15,7 +15,7 @@ router = APIRouter(prefix="/admin", tags=["管理员接口"])
 
 @router.get("/list")
 def get_user_list(
-    cur: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
     page: int = 1,
     page_size: int = 10,
@@ -28,7 +28,7 @@ def get_user_list(
 @router.post("/new")
 def create_user(
     data: AdminCreateUserRequest,
-    cur: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
 ):
     res = admin_service.create_user(db, data)
@@ -39,7 +39,7 @@ def create_user(
 def update_user(
     user_id: int,
     data: AdminUserUpdateRequest,
-    cur: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
 ):
     res = admin_service.update_user(db, user_id, data)
@@ -52,5 +52,5 @@ def delete_user(
     cur: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
 ):
-    res = admin_service.delete_user(db, user_id, cur)
-    return Response.success()
+    if admin_service.delete_user(db, user_id, cur):
+        return Response.success()

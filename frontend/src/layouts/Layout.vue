@@ -69,7 +69,7 @@
                             </el-icon>
                             <span>实验室管理</span>
                         </el-menu-item>
-                        <el-menu-item index="/equ">
+                        <el-menu-item v-if="userInfo?.role === 'admin'" index="/equipment">
                             <el-icon>
                                 <Setting />
                             </el-icon>

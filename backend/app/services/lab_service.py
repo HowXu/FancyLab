@@ -57,9 +57,10 @@ def update_lab(db: Session, lab_id: int, data: LabUpdateRequest):
     return LabResponse.model_validate(lab)
 
 
-def delete_lab(db: Session, lab_id: int):
+def delete_lab(db: Session, lab_id: int) -> bool:
     lab = db.query(Lab).filter(Lab.id == lab_id).first()
     if not lab:
         raise ServiceException("实验室不存在")
     db.delete(lab)
     db.commit()
+    return True

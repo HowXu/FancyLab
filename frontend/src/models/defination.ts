@@ -152,3 +152,54 @@ export interface LabInfoResult {
     message: string
     data: LabInfo | null
 }
+
+export interface EquipmentInfo {
+    id: number
+    lab_id: number
+    lab_name: string | null
+    name: string
+    description: string | null
+    img: string | null
+    spec: string | null
+    quantity: number
+    status: 0 | 1
+}
+
+export interface EquipmentPageListRequest {
+    page?: number
+    page_size?: number
+    keywords?: string
+    lab_id?: number
+}
+
+export interface EquipmentPageListResponse {
+    code: number
+    message: string
+    data: { list: EquipmentInfo[]; total: number } | null
+}
+
+export interface EquipmentCreateRequest {
+    lab_id: number
+    name: string
+    description?: string | null
+    img?: string | null
+    spec?: string | null
+    quantity?: number
+    status?: EquipmentInfo['status']
+}
+
+export interface EquipmentUpdateRequest {
+    lab_id?: number | null
+    name?: string | null
+    description?: string | null
+    img?: string | null
+    spec?: string | null
+    quantity?: number | null
+    status?: EquipmentInfo['status'] | null
+}
+
+export interface EquipmentInfoResult {
+    code: number
+    message: string
+    data: EquipmentInfo | null
+}
