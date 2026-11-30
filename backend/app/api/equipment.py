@@ -11,14 +11,14 @@ from app.schemas.equipment import (
     EquipmentUpdateRequest,
 )
 from app.services import equipment_service
-from app.utils.jwt_auth import get_current_admin
+from app.utils.jwt_auth import get_current_admin, get_current_user
 
 router = APIRouter(prefix="/equipment", tags=["实验室设备信息接口"])
 
 
 @router.get("/list")
 def get_equipment_list(
-    _: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
     page: int = 1,
     page_size: int = 10,

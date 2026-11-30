@@ -4,13 +4,19 @@ from sqlalchemy.orm import Session
 from app.common.exception import ServiceException
 from app.common.response import PageResponse
 from app.models.lab import Lab
-from app.schemas.lab import LabCreateRequest, LabResponse, LabUpdateRequest
+from app.schemas.lab import LabCreateRequest, LabResponse, LabStatus, LabUpdateRequest
 
 
 def get_lab_page_list(
-    db: Session, page: int, page_size: int, keywords: str | None = None
+    db: Session,
+    page: int,
+    page_size: int,
+    status: LabStatus | None = None,
+    keywords: str | None = None,
 ):
     query = db.query(Lab)
+    if status is not None:
+        query = query.filter(Lab.status == status)
     if keywords:
         query = query.filter(
             or_(Lab.name.ilike(f"%{keywords}%"), Lab.location.ilike(f"%{keywords}%"))
@@ -25,6 +31,13 @@ def get_lab_page_list(
     return PageResponse(
         list=[LabResponse.model_validate(item) for item in items], total=total
     )
+
+
+def get_lab(db: Session, lab_id: int):
+    lab = db.query(Lab).filter(Lab.id == lab_id).first()
+    if not lab:
+        raise ServiceException("实验室不存在")
+    return LabResponse.model_validate(lab)
 
 
 def create_lab(db: Session, data: LabCreateRequest):

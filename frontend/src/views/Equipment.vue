@@ -150,7 +150,7 @@
                 </el-form-item>
             </el-form>
             <template #footer>
-                <el-button>取消</el-button>
+                <el-button @click="dialogVisible = false">取消</el-button>
                 <el-button type="primary" :loading="formLoading" @click="handleSave"
                     >确定</el-button
                 >
@@ -321,10 +321,14 @@ const handleFileUpload = async ({ file }: UploadRequestOptions) => {
 }
 
 const loadLabs = async () => {
-    const res = await getLabPageListApi({ page: 1, page_size: 100 })
-    if (res.code === 200 && res.data) {
-        labOptions.value = res.data.list
+    const labs: LabInfo[] = []
+    for (let page = 1; ; page++) {
+        const res = await getLabPageListApi({ page, page_size: 100 })
+        if (res.code !== 200 || !res.data) return
+        labs.push(...res.data.list)
+        if (labs.length >= res.data.total || !res.data.list.length) break
     }
+    labOptions.value = labs
 }
 
 onMounted(() => {

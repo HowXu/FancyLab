@@ -6,22 +6,33 @@ from sqlalchemy.orm import Session
 from app.common.response import Response
 from app.database import get_db
 from app.models.user import User
-from app.schemas.lab import LabCreateRequest, LabUpdateRequest
+from app.schemas.lab import LabCreateRequest, LabStatus, LabUpdateRequest
 from app.services import lab_service
-from app.utils.jwt_auth import get_current_admin
+from app.utils.jwt_auth import get_current_admin, get_current_user
 
 router = APIRouter(prefix="/lab", tags=["实验室管理"])
 
 
 @router.get("/list")
 def get_lab_list(
-    _: Annotated[User, Depends(get_current_admin)],
+    _: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    status: LabStatus | None = None,
     page: int = 1,
     page_size: int = 10,
     keywords: str | None = None,
 ):
-    res = lab_service.get_lab_page_list(db, page, page_size, keywords)
+    res = lab_service.get_lab_page_list(db, page, page_size, status, keywords)
+    return Response.success(data=res)
+
+
+@router.get("/{lab_id}")
+def get_lab(
+    _: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    lab_id: int,
+):
+    res = lab_service.get_lab(db, lab_id)
     return Response.success(data=res)
 
 
@@ -54,5 +65,3 @@ def delete_lab(
 ):
     if lab_service.delete_lab(db, lab_id):
         return Response.success("删除成功")
-    
-

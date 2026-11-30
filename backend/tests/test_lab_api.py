@@ -66,13 +66,12 @@ def success(response):
 @pytest.mark.parametrize(
     ("method", "path", "payload"),
     [
-        ("GET", "/list", None),
         ("POST", "/create", {"name": "新实验室"}),
         ("PUT", "/update/11", {"name": "光学实验室", "capacity": 20}),
         ("DELETE", "/delete/11", None),
     ],
 )
-def test_lab_requires_admin(client, actor, method, path, payload):
+def test_lab_writes_require_admin(client, actor, method, path, payload):
     if actor == "anonymous":
         del client.headers["Authorization"]
     else:
@@ -80,6 +79,48 @@ def test_lab_requires_admin(client, actor, method, path, payload):
     response = client.request(method, BASE + path, json=payload)
     assert response.status_code == (401 if actor == "anonymous" else 200)
     assert response.json()["code"] == (401 if actor == "anonymous" else 403)
+
+
+@pytest.mark.parametrize("path", ["/list?status=1", "/11"])
+def test_lab_reads_require_login(client, path):
+    del client.headers["Authorization"]
+    assert client.get(BASE + path).status_code == 401
+
+
+@pytest.mark.parametrize("uid", [1, 2], ids=["admin", "student"])
+def test_get_lab_by_id(client, uid):
+    client.headers["Authorization"] = f"Bearer {jwt.create_access_token(uid)}"
+    lab = success(client.get(BASE + "/12"))
+    assert (lab["id"], lab["name"], lab["location"], lab["status"]) == (
+        12,
+        "材料实验室",
+        "光学中心",
+        1,
+    )
+
+
+def test_unfiltered_lab_list_paginates_across_statuses(client):
+    closed = success(
+        client.post(BASE + "/create", json={"name": "关闭实验室", "status": 0})
+    )
+    page = success(client.get(BASE + "/list", params={"page_size": 2}))
+    assert page["total"] == 4
+    assert [(lab["id"], lab["status"]) for lab in page["list"]] == [
+        (closed["id"], 0),
+        (13, 1),
+    ]
+
+
+@pytest.mark.parametrize("status", [0, 1], ids=["closed", "open"])
+def test_lab_list_filters_status(client, status):
+    closed = success(
+        client.post(BASE + "/create", json={"name": "关闭实验室", "status": 0})
+    )
+    client.headers["Authorization"] = f"Bearer {jwt.create_access_token(2)}"
+    page = success(client.get(BASE + "/list", params={"status": status}))
+    expected = [11, 12, 13] if status else [closed["id"]]
+    assert page["total"] == len(expected)
+    assert sorted(row["id"] for row in page["list"]) == expected
 
 
 @pytest.mark.parametrize(
@@ -93,7 +134,7 @@ def test_lab_requires_admin(client, actor, method, path, payload):
     ],
 )
 def test_lab_list(client, params, total, ids):
-    page = success(client.get(BASE + "/list", params=params))
+    page = success(client.get(BASE + "/list", params={"status": 1, **params}))
     assert page["total"] == total
     assert [lab["id"] for lab in page["list"]] == ids
 
@@ -102,12 +143,14 @@ def test_create_and_delete_lab(client):
     created = success(client.post(BASE + "/create", json={"name": "新实验室"}))
     assert created["name"] == "新实验室"
     assert (created["capacity"], created["status"]) == (0, 1)
-    assert success(client.get(BASE + "/list", params={"keywords": "新实验室"})) == {
+    assert success(
+        client.get(BASE + "/list", params={"keywords": "新实验室", "status": 1})
+    ) == {
         "total": 1,
         "list": [created],
     }
     assert success(client.delete(f"{BASE}/delete/{created['id']}")) is None
-    remaining = success(client.get(BASE + "/list"))
+    remaining = success(client.get(BASE + "/list", params={"status": 1}))
     assert [lab["id"] for lab in remaining["list"]] == [13, 12, 11]
 
 
@@ -121,16 +164,19 @@ def test_create_and_delete_lab(client):
     ids=["same-name", "omit-name", "rename"],
 )
 def test_update_lab_by_id(client, changes):
-    before = success(client.get(BASE + "/list"))["list"]
+    before = success(client.get(BASE + "/list", params={"status": 1}))["list"]
     target = before[-1]
     updated = success(client.put(f"{BASE}/update/{target['id']}", json=changes))
     assert updated == {**target, **changes}
-    assert success(client.get(BASE + "/list"))["list"] == [*before[:-1], updated]
+    assert success(client.get(f"{BASE}/{target['id']}")) == updated
+    for lab in before[:-1]:
+        assert success(client.get(f"{BASE}/{lab['id']}")) == lab
 
 
 @pytest.mark.parametrize(
     ("method", "path", "payload", "message"),
     [
+        ("GET", "/999", None, "实验室不存在"),
         ("POST", "/create", {"name": "光学实验室"}, "实验室已存在"),
         ("PUT", "/update/11", {"name": "材料实验室"}, "实验室已存在"),
         ("PUT", "/update/999", {"name": "光学实验室"}, "实验室不存在"),
@@ -140,16 +186,18 @@ def test_update_lab_by_id(client, changes):
 def test_lab_business_errors_leave_data_unchanged(
     client, method, path, payload, message
 ):
-    before = success(client.get(BASE + "/list"))
+    before = success(client.get(BASE + "/list", params={"status": 1}))
     response = client.request(method, BASE + path, json=payload)
     assert response.status_code == 200
     assert response.json() == {"code": 500, "message": message, "data": None}
-    assert success(client.get(BASE + "/list")) == before
+    assert success(client.get(BASE + "/list", params={"status": 1})) == before
 
 
 @pytest.mark.parametrize(
     ("method", "path", "payload"),
     [
+        ("GET", "/not-an-id", None),
+        ("GET", "/list?status=2", None),
         ("POST", "/create", {}),
         ("PUT", "/update/11", {"status": 2}),
         ("PUT", "/update/not-an-id", {"capacity": 20}),
@@ -169,4 +217,4 @@ def test_lab_rejects_invalid_request(client, method, path, payload):
 )
 def test_query_id_cannot_replace_path_id(client, method, path, payload):
     response = client.request(method, BASE + path, params={"lab_id": 11}, json=payload)
-    assert response.status_code == 404
+    assert response.status_code == 405  # /{lab_id} 匹配这个路径，但仅支持 GET

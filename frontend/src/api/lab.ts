@@ -15,6 +15,13 @@ export function getLabPageListApi(params: LabPageListRequest) {
         params,
     })
 }
+
+export function getLabApi(labId: number) {
+    return service<LabInfoResult, LabInfoResult>({
+        url: `/api/lab/${labId}`,
+        method: 'get',
+    })
+}
 export function createLabApi(data: LabCreateRequest) {
     return service<LabInfoResult, LabInfoResult, LabCreateRequest>({
         url: '/api/lab/create',

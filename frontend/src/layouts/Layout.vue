@@ -63,6 +63,12 @@
                             <el-icon> <icon-menu /></el-icon>
                             <span>系统首页</span>
                         </el-menu-item>
+                        <el-menu-item index="/lablist">
+                            <el-icon>
+                                <OfficeBuilding />
+                            </el-icon>
+                            <span>实验室列表</span>
+                        </el-menu-item>
                         <el-menu-item v-if="userInfo?.role === 'admin'" index="/lab">
                             <el-icon>
                                 <House />
@@ -93,7 +99,7 @@
 import router from '@/router'
 import { logout } from '@/utils/auth'
 import { useUser } from '@/utils/user'
-import { Menu as IconMenu, House, Setting, User } from '@element-plus/icons-vue'
+import { Menu as IconMenu, House, Setting, User, OfficeBuilding } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 const handleCommand = (command: string) => {

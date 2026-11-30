@@ -97,6 +97,8 @@ export interface AdminUserUpdateRequest extends UpdateUserInfoRequest {
     status: UserInfo['status']
 }
 
+export type LabStatus = 0 | 1 // 0：关闭，1：开放
+
 export interface LabInfo {
     id: number
     name: string
@@ -106,10 +108,11 @@ export interface LabInfo {
     close_time: string | null
     description: string | null
     img: string | null
-    status: 0 | 1
+    status: LabStatus
 }
 
 export interface LabPageListRequest {
+    status?: LabStatus
     page?: number
     page_size?: number
     keywords?: string
@@ -129,7 +132,7 @@ export interface LabCreateRequest {
     close_time?: string | null
     description?: string | null
     img?: string | null
-    status?: LabInfo['status']
+    status?: LabStatus
 }
 
 export interface LabUpdateRequest {
@@ -140,7 +143,7 @@ export interface LabUpdateRequest {
     close_time?: string | null
     description?: string | null
     img?: string | null
-    status?: LabInfo['status'] | null
+    status?: LabStatus | null
 }
 
 export interface LabIdParams {

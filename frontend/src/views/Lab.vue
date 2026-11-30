@@ -77,7 +77,7 @@
             <div style="margin-top: 10px; display: flex; justify-content: flex-end">
                 <el-pagination
                     v-model:current-page="params.page"
-                    v-model:page-size="params.pageSize"
+                    v-model:page-size="params.page_size"
                     :total="total"
                     background
                     layout="total, prev, pager, next"
@@ -164,11 +164,11 @@ import { createLabApi, deleteLabApi, getLabPageListApi, updateLabApi } from '@/a
 import { uploadFileApi } from '@/api/file'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, type UploadRequestOptions } from 'element-plus'
-import type { LabInfo } from '@/models/defination'
+import type { LabInfo, LabPageListRequest } from '@/models/defination'
 
-const params = reactive({
+const params = reactive<LabPageListRequest>({
     page: 1,
-    pageSize: 10,
+    page_size: 10,
     keywords: '',
 })
 const loading = ref(false)
@@ -269,11 +269,7 @@ const handleSave = async () => {
 const load = async () => {
     loading.value = true
     try {
-        const res = await getLabPageListApi({
-            page: params.page,
-            page_size: params.pageSize,
-            keywords: params.keywords,
-        })
+        const res = await getLabPageListApi(params)
         if (res.code === 200 && res.data) {
             tableData.value = res.data.list
             total.value = res.data.total

@@ -72,13 +72,12 @@ def success(response):
 @pytest.mark.parametrize(
     ("method", "path", "payload"),
     [
-        ("GET", "/list", None),
         ("POST", "/create", {"lab_id": 11, "name": "设备"}),
         ("PUT", "/update/21", {"quantity": 5}),
         ("DELETE", "/delete/21", None),
     ],
 )
-def test_equipment_requires_admin(client, actor, method, path, payload):
+def test_equipment_writes_require_admin(client, actor, method, path, payload):
     if actor == "anonymous":
         del client.headers["Authorization"]
     else:
@@ -86,6 +85,17 @@ def test_equipment_requires_admin(client, actor, method, path, payload):
     response = client.request(method, BASE + path, json=payload)
     assert response.status_code == (401 if actor == "anonymous" else 200)
     assert response.json()["code"] == (401 if actor == "anonymous" else 403)
+
+
+def test_equipment_list_requires_login(client):
+    del client.headers["Authorization"]
+    assert client.get(BASE + "/list").status_code == 401
+
+
+def test_student_can_list_equipment(client):
+    client.headers["Authorization"] = f"Bearer {jwt.create_access_token(2)}"
+    page = success(client.get(BASE + "/list", params={"lab_id": 12}))
+    assert [item["id"] for item in page["list"]] == [22]
 
 
 @pytest.mark.parametrize(
