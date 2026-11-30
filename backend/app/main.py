@@ -13,6 +13,8 @@ from app.common.exception import (
 )
 from app.config import UPLOAD_DIR
 from app.database import Base, engine
+from app.models.lab import Lab
+from app.models.user import User
 
 app = FastAPI()
 app.include_router(api_router)

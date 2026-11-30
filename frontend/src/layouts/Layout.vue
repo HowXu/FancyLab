@@ -1,39 +1,69 @@
 <template>
     <div>
-        <el-container style='min-height: 100vh;'>
-            <el-header style='display: flex;align-items: center; border-bottom: 1px sold #ddd; background-color: #fff;'>
-                <div style="flex: 1;display: flex;align-items: center; font-size: 24px; font-weight: bold;">
-                    <img src="@/assets/imgs/logo.png" alt="" style="width: 40px;border-radius: 0.5;">
-                    <div style='margin-left: 5px;'>
-                        实验室预约系统
-                    </div>
+        <el-container style="min-height: 100vh">
+            <el-header
+                style="
+                    display: flex;
+                    align-items: center;
+                    border-bottom: 1px sold #ddd;
+                    background-color: #fff;
+                "
+            >
+                <div
+                    style="
+                        flex: 1;
+                        display: flex;
+                        align-items: center;
+                        font-size: 24px;
+                        font-weight: bold;
+                    "
+                >
+                    <img
+                        src="@/assets/imgs/logo.png"
+                        alt=""
+                        style="width: 40px; border-radius: 0.5"
+                    />
+                    <div style="margin-left: 5px">实验室预约系统</div>
                 </div>
                 <div>
                     <el-dropdown @command="handleCommand">
-                        <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                            <img v-if="userInfo?.avatar" :src="userInfo.avatar"
-                                style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; object-fit: cover;"
-                                alt="" />
+                        <div style="display: flex; align-items: center; gap: 8px; cursor: pointer">
+                            <img
+                                v-if="userInfo?.avatar"
+                                :src="userInfo.avatar"
+                                style="
+                                    width: 30px;
+                                    height: 30px;
+                                    flex-shrink: 0;
+                                    border-radius: 50%;
+                                    object-fit: cover;
+                                "
+                                alt=""
+                            />
                             <span>{{ userInfo?.name }}</span>
                         </div>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item command='handleProfile'>个人中心</el-dropdown-item>
-                                <el-dropdown-item command='handlePassword'>修改密码</el-dropdown-item>
-                                <el-dropdown-item command='handleLogout'>退出登录</el-dropdown-item>
+                                <el-dropdown-item command="handleProfile"
+                                    >个人中心</el-dropdown-item
+                                >
+                                <el-dropdown-item command="handlePassword"
+                                    >修改密码</el-dropdown-item
+                                >
+                                <el-dropdown-item command="handleLogout">退出登录</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
                 </div>
             </el-header>
             <el-container>
-                <el-aside width='220px'>
+                <el-aside width="220px">
                     <el-menu router style="height: 100%" :default-active="$route.path">
                         <el-menu-item index="/home">
                             <el-icon> <icon-menu /></el-icon>
                             <span>系统首页</span>
                         </el-menu-item>
-                        <el-menu-item index="/lab">
+                        <el-menu-item v-if="userInfo?.role === 'admin'" index="/lab">
                             <el-icon>
                                 <House />
                             </el-icon>
@@ -60,12 +90,11 @@
 </template>
 
 <script setup lang="ts">
-import router from '@/router';
-import { logout } from '@/utils/auth';
-import { useUser } from '@/utils/user';
+import router from '@/router'
+import { logout } from '@/utils/auth'
+import { useUser } from '@/utils/user'
 import { Menu as IconMenu, House, Setting, User } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus';
-
+import { ElMessage } from 'element-plus'
 
 const handleCommand = (command: string) => {
     if (command === 'handleLogout') {
@@ -74,7 +103,7 @@ const handleCommand = (command: string) => {
         router.push('/login')
     } else if (command === 'handleProfile') {
         router.push('/profile')
-    } else if (command === 'handlePassword'){
+    } else if (command === 'handlePassword') {
         router.push('/password')
     }
 }

@@ -96,3 +96,59 @@ export interface AdminUserUpdateRequest extends UpdateUserInfoRequest {
     role: UserInfo['role']
     status: UserInfo['status']
 }
+
+export interface LabInfo {
+    id: number
+    name: string
+    location: string | null
+    capacity: number
+    open_time: string | null
+    close_time: string | null
+    description: string | null
+    img: string | null
+    status: 0 | 1
+}
+
+export interface LabPageListRequest {
+    page?: number
+    page_size?: number
+    keywords?: string
+}
+
+export interface LabPageListResponse {
+    code: number
+    message: string
+    data: { list: LabInfo[]; total: number } | null
+}
+
+export interface LabCreateRequest {
+    name: string
+    location?: string | null
+    capacity?: number
+    open_time?: string | null
+    close_time?: string | null
+    description?: string | null
+    img?: string | null
+    status?: LabInfo['status']
+}
+
+export interface LabUpdateRequest {
+    name?: string | null
+    location?: string | null
+    capacity?: number | null
+    open_time?: string | null
+    close_time?: string | null
+    description?: string | null
+    img?: string | null
+    status?: LabInfo['status'] | null
+}
+
+export interface LabIdParams {
+    lab_id: number
+}
+
+export interface LabInfoResult {
+    code: number
+    message: string
+    data: LabInfo | null
+}
