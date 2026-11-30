@@ -91,6 +91,13 @@
                 </div>
             </div>
         </el-card>
+        <!-- 这里必须要提前v if判断currentLab是否为null -->
+        <reservation-dialog
+            v-if="currentLab"
+            v-model:visible="reserveVisible"
+            :lab-id="currentLab.id"
+            :lab-name="currentLab.name"
+        ></reservation-dialog>
     </div>
 </template>
 
@@ -99,8 +106,8 @@ import { ref, reactive, onMounted } from 'vue'
 import { getLabPageListApi } from '@/api/lab'
 import type { LabInfo, LabPageListRequest } from '@/models/defination'
 import { Search } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
 import router from '@/router'
+import ReservationDialog from '@/components/ReservationDialog.vue'
 
 const params = reactive<LabPageListRequest>({
     page: 1,
@@ -111,13 +118,16 @@ const params = reactive<LabPageListRequest>({
 const loading = ref(false)
 const tableData = ref<LabInfo[]>([])
 const total = ref(0)
+const currentLab = ref<LabInfo | null>(null)
+const reserveVisible = ref(false)
 
 const handleViewEquipment = (lab: LabInfo) => {
     router.push({ path: '/lab-equipment', query: { lab_id: lab.id } })
 }
 
 const handleReserve = (lab: LabInfo) => {
-    ElMessage.info(`稍后开发预约实验室 ${lab.name}`)
+    currentLab.value = lab
+    reserveVisible.value = true
 }
 
 // 加载分页数据

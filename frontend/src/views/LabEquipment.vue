@@ -36,15 +36,26 @@
             </div>
 
             <el-table
-                :header-cell-style="{ backgroundColor: '#f5f7fa', color: '#333', textAlign: 'center' }"
+                :header-cell-style="{
+                    backgroundColor: '#f5f7fa',
+                    color: '#333',
+                    textAlign: 'center',
+                }"
                 :data="tableData"
-                :cell-style="{textAlign:'center'}"
+                :cell-style="{ textAlign: 'center' }"
                 style="width: 100%"
                 v-loading="loading"
             >
                 <el-table-column prop="img" label="图片" width="100">
                     <template #default="{ row }">
-                        <div style="min-height: 50px; display: flex; align-items: center; justify-content: center">
+                        <div
+                            style="
+                                min-height: 50px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            "
+                        >
                             <el-image
                                 v-if="row.img"
                                 style="
@@ -97,6 +108,15 @@
                 />
             </div>
         </el-card>
+        <!-- 这里必须是currentEquipment? 它是可以为null的 -->
+        <reservation-dialog
+            v-model:visible="reserveVisible"
+            v-if="lab"
+            :lab-id="lab.id"
+            :lab-name="lab.name"
+            :equipment-id="currentEquipment?.id"
+            :equipment-name="currentEquipment?.name"
+        ></reservation-dialog>
     </div>
 </template>
 
@@ -106,12 +126,16 @@ import { ElMessage } from 'element-plus'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getEquipmentPageList } from '@/api/equipment'
-import type { EquipmentInfo } from '@/models/defination'
+import type { EquipmentInfo, LabInfo } from '@/models/defination'
+import ReservationDialog from '@/components/ReservationDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
 
-const lab = ref()
+const reserveVisible = ref(false)
+const currentEquipment = ref<EquipmentInfo | null>(null)
+
+const lab = ref<LabInfo | null>(null)
 const params = {
     page: 1,
     page_size: 10,
@@ -121,9 +145,15 @@ const loading = ref(false)
 const tableData = ref<EquipmentInfo[]>([])
 const total = ref(0)
 
-const handlReserveLab = () => {}
+const handleReserveEquipment = (row: EquipmentInfo) => {
+    currentEquipment.value = row
+    reserveVisible.value = true
+}
 
-const handleReserveEquipment = (_: EquipmentInfo) => {}
+const handlReserveLab = function () {
+    currentEquipment.value = null
+    reserveVisible.value = true
+}
 
 const loadLab = async () => {
     if (!params.lab_id) {

@@ -206,3 +206,14 @@ export interface EquipmentInfoResult {
     message: string
     data: EquipmentInfo | null
 }
+
+export type ReservationStatus = 0 | 1 | 2 | 3 // 0：待审核，1：已通过，2：已拒绝，3：已取消
+
+export interface ReservationCreateRequest {
+    lab_id: number
+    equipment_id?: number | null
+    date: string // YYYY-MM-DD
+    start_time: string // HH:mm
+    end_time: string // HH:mm
+    remark?: string | null
+}
