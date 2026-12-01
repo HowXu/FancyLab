@@ -3,7 +3,8 @@ import math
 from threading import Lock
 
 import httpx
-from config import EMBED_MODEL, RERANK_MODEL
+
+from app.config import EMBED_MODEL, RERANK_MODEL
 
 
 # rerank的重排序函数 
