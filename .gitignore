@@ -43,4 +43,5 @@ __pycache__/
 
 backend/.env.key
 backend/data/chroma
+backend/uploads/*
 docs/*

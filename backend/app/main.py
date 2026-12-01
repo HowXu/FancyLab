@@ -24,8 +24,8 @@ from app.services import kb_service, reservation_service
 
 
 @asynccontextmanager
-async def lifeCycle(app: FastAPI):
-    # 额外添加一个life cycle
+async def lifeCycle(_: FastAPI):
+    # 额外添加一个life cycle启动rag的http缓存
     with kb_service.retrieval_client():
         task = asyncio.create_task(reservation_service.run_expire_scan())
         try:

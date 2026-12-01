@@ -25,7 +25,7 @@ def retrieval_client():
         yield
         return
     with httpx.Client(
-        base_url="https://api.siliconflow.cn/v1/",
+        base_url=config.FLOW_URL,
         headers={"Authorization": f"Bearer {config.FLOW_KEY}"},
         timeout=httpx.Timeout(5, connect=2, pool=1),
         limits=httpx.Limits(max_connections=16, max_keepalive_connections=8),
@@ -35,6 +35,7 @@ def retrieval_client():
             yield
         finally:
             _remote = None
+
 
 # 使用python原生lru缓存collection
 @lru_cache(maxsize=1)
@@ -74,7 +75,8 @@ def local_search(keyword: str) -> str:
         found = col.query(query_texts=[keyword], n_results=min(2, len(docs)))
         return "\n\n".join((found.get("documents") or [[]])[0])
 
-# search的统一封装 作为
+
+# search的统一封装 作为硅基流动API的兜底
 def search(question: str) -> str:
     question = question.strip()
     if not question:

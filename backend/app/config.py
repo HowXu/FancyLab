@@ -35,5 +35,8 @@ if KB_SEARCH_MODE not in {"local", "remote"}:
 JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
 JWT_EXPIRE_HOURS: int = int(os.environ["JWT_EXPIRE_HOURS"])
 JWT_ALGORITHM = os.environ["JWT_ALGORITHM"]
+FLOW_URL = os.environ["FLOW_URL"]
+EMBED_MODEL = os.environ["EMBED_MODEL"]
+RERANK_MODEL = os.environ["RERANK_MODEL"]
 AGENT_URL = os.environ["AGENT_URL"]
 AGENT_MODEL = os.environ["AGENT_MODEL"]

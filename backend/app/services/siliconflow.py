@@ -3,9 +3,7 @@ import math
 from threading import Lock
 
 import httpx
-
-EMBED_MODEL = "BAAI/bge-large-zh-v1.5"
-RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
+from config import EMBED_MODEL, RERANK_MODEL
 
 
 # rerank的重排序函数 
