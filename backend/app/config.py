@@ -24,8 +24,12 @@ ALLOWED_EXTENSIONS = {
 
 
 load_dotenv(verbose=True, dotenv_path=BASE_DIR / ".env")
+load_dotenv(verbose=True, dotenv_path=BASE_DIR / ".env.key")
 
 DATABASE_URL = os.environ["DATABASE_URL"]
+AGENT_KEY = os.environ["AGENT_KEY"]
 JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
 JWT_EXPIRE_HOURS: int = int(os.environ["JWT_EXPIRE_HOURS"])
 JWT_ALGORITHM = os.environ["JWT_ALGORITHM"]
+AGENT_URL = os.environ["AGENT_URL"]
+AGENT_MODEL = os.environ["AGENT_MODEL"]

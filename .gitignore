@@ -40,3 +40,5 @@ __screenshots__/
 
 # Python bytecode cache
 __pycache__/
+
+.env.key

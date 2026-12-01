@@ -16,6 +16,14 @@ body {
   font-size: 14px;
   color: #303133;
   background-color: #f5f7fa;
+  isolation: isolate;
+}
+
+#particles-js {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
 
 /* 清除标题默认边距 */

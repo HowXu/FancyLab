@@ -217,3 +217,35 @@ export interface ReservationCreateRequest {
     end_time: string // HH:mm
     remark?: string | null
 }
+
+export interface ReservationInfo {
+    id: number
+    user_id: number
+    user_name: string | null
+    lab_id: number
+    lab_name: string | null
+    equipment_id: number | null
+    equipment_name: string | null
+    type: string | null
+    date: string
+    start_time: string
+    end_time: string
+    remark: string | null
+    status: ReservationStatus
+}
+
+export interface ReservationPageListRequest {
+    page?: number
+    page_size?: number
+    status?: ReservationStatus
+}
+
+export interface ReservationPageListResponse {
+    code: number
+    message: string
+    data: { list: ReservationInfo[]; total: number } | null
+}
+
+export interface AuditReservationRequest {
+    status: 1 | 2
+}

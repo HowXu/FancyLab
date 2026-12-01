@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from .admin import router as admin_router
+from .agent import router as agent_router
 from .auth import router as auth_router
 from .equipment import router as equipment_router
 from .files import router as files_router
@@ -17,3 +18,4 @@ router.include_router(admin_router)
 router.include_router(lab_router)
 router.include_router(reservation_router)
 router.include_router(equipment_router)
+router.include_router(agent_router)

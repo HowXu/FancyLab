@@ -17,11 +17,13 @@ const router = createRouter({
         {
             path: '/',
             name: 'Layout',
+            redirect: { name: 'Home' },
             component: () => import('@/layouts/Layout.vue'),
             children: [
                 {
                     path: 'home',
                     name: 'Home',
+
                     component: () => import('@/views/Home.vue'),
                 },
                 {
@@ -53,6 +55,16 @@ const router = createRouter({
                     path: 'profile',
                     name: 'Profile',
                     component: () => import('@/views/Profile.vue'),
+                },
+                {
+                    path: 'my-reservation',
+                    name: 'MyReservation',
+                    component: () => import('@/views/MyReservation.vue'),
+                },
+                {
+                    path: 'audit-reservation',
+                    name: 'AuditReservation',
+                    component: () => import('@/views/AuditReservation.vue'),
                 },
                 {
                     path: 'password',
