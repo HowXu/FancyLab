@@ -143,7 +143,7 @@ def test_chat_retrieves_only_last_question_and_keeps_evidence_out_of_system(
     monkeypatch.setattr(kb, "search", retrieval)
     client = Mock()
     client.chat.completions.create.return_value.choices = [
-        Mock(message=Mock(content="不能。"))
+        Mock(message=Mock(content="不能。", tool_calls=None))
     ]
     monkeypatch.setattr(agent_service, "getClient", lambda: client)
     req = ChaeRequest.model_validate(
@@ -155,7 +155,7 @@ def test_chat_retrieves_only_last_question_and_keeps_evidence_out_of_system(
             ]
         }
     )
-    assert agent_service.chat(req) == "不能。"
+    assert agent_service.chat(Mock(), req) == "不能。"
     retrieval.assert_called_once_with("已通过还能取消吗？")
     history = client.chat.completions.create.call_args.kwargs["messages"]
     assert [m["role"] for m in history] == ["system", "user", "assistant", "user"]

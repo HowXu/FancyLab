@@ -6,5 +6,6 @@ export function chatApi(data: ChatRequest) {
         url: '/api/agent/replies',
         method: 'post',
         data,
+        timeout: 60000,
     })
 }
