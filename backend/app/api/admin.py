@@ -10,10 +10,10 @@ from app.schemas.admin import AdminCreateUserRequest, AdminUserUpdateRequest
 from app.services import admin_service
 from app.utils.jwt_auth import get_current_admin
 
-router = APIRouter(prefix="/admin", tags=["管理员接口"])
+router = APIRouter(prefix="/users", tags=["管理员接口"])
 
 
-@router.get("/list")
+@router.get("")
 def get_user_list(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
@@ -25,7 +25,7 @@ def get_user_list(
     return Response.success(data=res)
 
 
-@router.post("/new")
+@router.post("")
 def create_user(
     data: AdminCreateUserRequest,
     _: Annotated[User, Depends(get_current_admin)],
@@ -35,7 +35,7 @@ def create_user(
     return Response.success(data=res)
 
 
-@router.put("/update/{user_id}")
+@router.put("/{user_id}")
 def update_user(
     user_id: int,
     data: AdminUserUpdateRequest,
@@ -46,7 +46,7 @@ def update_user(
     return Response.success(data=res)
 
 
-@router.delete("/delete/{user_id}")
+@router.delete("/{user_id}")
 def delete_user(
     user_id: int,
     cur: Annotated[User, Depends(get_current_admin)],

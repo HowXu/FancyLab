@@ -10,7 +10,7 @@ import service from '@/utils/request'
 
 export function getLabPageListApi(params: LabPageListRequest) {
     return service<LabPageListResponse, LabPageListResponse, LabPageListRequest>({
-        url: '/api/lab/list',
+        url: '/api/labs',
         method: 'GET',
         params,
     })
@@ -18,13 +18,13 @@ export function getLabPageListApi(params: LabPageListRequest) {
 
 export function getLabApi(labId: number) {
     return service<LabInfoResult, LabInfoResult>({
-        url: `/api/lab/${labId}`,
+        url: `/api/labs/${labId}`,
         method: 'get',
     })
 }
 export function createLabApi(data: LabCreateRequest) {
     return service<LabInfoResult, LabInfoResult, LabCreateRequest>({
-        url: '/api/lab/create',
+        url: '/api/labs',
         method: 'post',
         data,
     })
@@ -32,7 +32,7 @@ export function createLabApi(data: LabCreateRequest) {
 
 export function updateLabApi(labId: number, data: LabUpdateRequest) {
     return service<LabInfoResult, LabInfoResult, LabUpdateRequest>({
-        url: `/api/lab/update/${labId}`,
+        url: `/api/labs/${labId}`,
         method: 'PUT',
         data,
     })
@@ -40,7 +40,7 @@ export function updateLabApi(labId: number, data: LabUpdateRequest) {
 
 export function deleteLabApi(labId: number) {
     return service<EmptyResult, EmptyResult>({
-        url: `/api/lab/delete/${labId}`,
+        url: `/api/labs/${labId}`,
         method: 'DELETE',
     })
 }

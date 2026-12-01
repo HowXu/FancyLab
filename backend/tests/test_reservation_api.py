@@ -17,7 +17,7 @@ from app.schemas.reservation import ReservationCreateRequest, ReservationStatus
 from app.services import reservation_service
 from app.utils import jwt
 
-URL = "/api/reservation"
+URL = "/api/reservations"
 
 
 @pytest.fixture

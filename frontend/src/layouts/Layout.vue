@@ -75,6 +75,12 @@
                             </el-icon>
                             <span>{{ userInfo?.role === 'admin' ? '全部预约' : '我的预约'}}</span>
                         </el-menu-item>
+                        <el-menu-item index="/agent">
+                            <el-icon>
+                                <ChatDotRound />
+                            </el-icon>
+                            <span>AI智能助手</span>
+                        </el-menu-item>
                         <el-menu-item v-if="userInfo?.role === 'admin'" index="/audit-reservation">
                             <el-icon>
                                 <DocumentChecked />
@@ -119,6 +125,7 @@ import {
     OfficeBuilding,
     DocumentChecked,
     Tickets,
+    ChatDotRound,
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 

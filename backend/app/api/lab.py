@@ -10,10 +10,10 @@ from app.schemas.lab import LabCreateRequest, LabStatus, LabUpdateRequest
 from app.services import lab_service
 from app.utils.jwt_auth import get_current_admin, get_current_user
 
-router = APIRouter(prefix="/lab", tags=["实验室管理"])
+router = APIRouter(prefix="/labs", tags=["实验室管理"])
 
 
-@router.get("/list")
+@router.get("")
 def get_lab_list(
     _: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
@@ -36,7 +36,7 @@ def get_lab(
     return Response.success(data=res)
 
 
-@router.post("/create")
+@router.post("")
 def create_lab(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
@@ -46,7 +46,7 @@ def create_lab(
     return Response.success(data=res)
 
 
-@router.put("/update/{lab_id}")
+@router.put("/{lab_id}")
 def update_lab(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
@@ -57,7 +57,7 @@ def update_lab(
     return Response.success(data=res)
 
 
-@router.delete("/delete/{lab_id}")
+@router.delete("/{lab_id}")
 def delete_lab(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],

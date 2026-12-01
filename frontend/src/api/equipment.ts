@@ -13,7 +13,7 @@ import request from '@/utils/request'
  */
 export function getEquipmentPageList(params: EquipmentPageListRequest) {
     return request<EquipmentPageListResponse, EquipmentPageListResponse, EquipmentPageListRequest>({
-        url: '/api/equipment/list',
+        url: '/api/equipment',
         method: 'get',
         params,
     })
@@ -24,7 +24,7 @@ export function getEquipmentPageList(params: EquipmentPageListRequest) {
  */
 export function createEquipmentApi(data: EquipmentCreateRequest) {
     return request<EquipmentInfoResult, EquipmentInfoResult, EquipmentCreateRequest>({
-        url: '/api/equipment/create',
+        url: '/api/equipment',
         method: 'post',
         data,
     })
@@ -35,7 +35,7 @@ export function createEquipmentApi(data: EquipmentCreateRequest) {
  */
 export function updateEquipmentApi(equipmentId: number, data: EquipmentUpdateRequest) {
     return request<EquipmentInfoResult, EquipmentInfoResult, EquipmentUpdateRequest>({
-        url: `/api/equipment/update/${equipmentId}`,
+        url: `/api/equipment/${equipmentId}`,
         method: 'put',
         data,
     })

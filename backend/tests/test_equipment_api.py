@@ -72,9 +72,9 @@ def success(response):
 @pytest.mark.parametrize(
     ("method", "path", "payload"),
     [
-        ("POST", "/create", {"lab_id": 11, "name": "设备"}),
-        ("PUT", "/update/21", {"quantity": 5}),
-        ("DELETE", "/delete/21", None),
+        ("POST", "", {"lab_id": 11, "name": "设备"}),
+        ("PUT", "/21", {"quantity": 5}),
+        ("DELETE", "/21", None),
     ],
 )
 def test_equipment_writes_require_admin(client, actor, method, path, payload):
@@ -89,12 +89,12 @@ def test_equipment_writes_require_admin(client, actor, method, path, payload):
 
 def test_equipment_list_requires_login(client):
     del client.headers["Authorization"]
-    assert client.get(BASE + "/list").status_code == 401
+    assert client.get(BASE).status_code == 401
 
 
 def test_student_can_list_equipment(client):
     client.headers["Authorization"] = f"Bearer {jwt.create_access_token(2)}"
-    page = success(client.get(BASE + "/list", params={"lab_id": 12}))
+    page = success(client.get(BASE, params={"lab_id": 12}))
     assert [item["id"] for item in page["list"]] == [22]
 
 
@@ -111,7 +111,7 @@ def test_student_can_list_equipment(client):
     ],
 )
 def test_equipment_list(client, params, total, ids):
-    page = success(client.get(BASE + "/list", params=params))
+    page = success(client.get(BASE, params=params))
     assert page["total"] == total
     assert [item["id"] for item in page["list"]] == ids
     names = {21: "光学室", 22: "电子室", 23: "光学室"}
@@ -120,19 +120,19 @@ def test_equipment_list(client, params, total, ids):
 
 def test_create_and_delete_equipment(client):
     payload = {"lab_id": 12, "name": "示波器"}
-    created = success(client.post(BASE + "/create", json=payload))
+    created = success(client.post(BASE, json=payload))
     assert (created["name"], created["lab_id"], created["lab_name"]) == (
         "示波器",
         12,
         "电子室",
     )
     assert (created["quantity"], created["status"]) == (1, 1)
-    assert success(client.get(BASE + "/list", params={"keywords": "示波器"})) == {
+    assert success(client.get(BASE, params={"keywords": "示波器"})) == {
         "list": [created],
         "total": 1,
     }
-    assert success(client.delete(f"{BASE}/delete/{created['id']}")) is None
-    assert [row["id"] for row in success(client.get(BASE + "/list"))["list"]] == [
+    assert success(client.delete(f"{BASE}/{created['id']}")) is None
+    assert [row["id"] for row in success(client.get(BASE))["list"]] == [
         23,
         22,
         21,
@@ -140,47 +140,47 @@ def test_create_and_delete_equipment(client):
 
 
 def test_update_moves_equipment_and_returns_lab_name(client):
-    before = success(client.get(BASE + "/list"))["list"]
+    before = success(client.get(BASE))["list"]
     changes = {"lab_id": 12, "quantity": 3, "status": 0}
-    updated = success(client.put(BASE + "/update/21", json=changes))
+    updated = success(client.put(BASE + "/21", json=changes))
     expected = {**before[-1], **changes, "lab_name": "电子室"}
-    assert success(client.get(BASE + "/list"))["list"] == [*before[:-1], expected]
+    assert success(client.get(BASE))["list"] == [*before[:-1], expected]
     assert updated == expected
 
 
 @pytest.mark.parametrize(
     ("method", "path", "payload", "message"),
     [
-        ("POST", "/create", {"lab_id": 11, "name": "支架"}, "实验室设备已存在"),
+        ("POST", "", {"lab_id": 11, "name": "支架"}, "实验室设备已存在"),
         (
             "POST",
-            "/create",
+            "",
             {"lab_id": 999, "name": "示波器"},
             "为不存在的实验室添加设备",
         ),
-        ("PUT", "/update/21", {"name": "支架"}, "同一个实验室不能存在同名的设备"),
-        ("PUT", "/update/21", {"lab_id": 999}, "实验室不存在"),
-        ("PUT", "/update/999", {"quantity": 2}, "实验室设备不存在"),
-        ("DELETE", "/delete/999", None, "实验室设备不存在"),
+        ("PUT", "/21", {"name": "支架"}, "同一个实验室不能存在同名的设备"),
+        ("PUT", "/21", {"lab_id": 999}, "实验室不存在"),
+        ("PUT", "/999", {"quantity": 2}, "实验室设备不存在"),
+        ("DELETE", "/999", None, "实验室设备不存在"),
     ],
 )
 def test_business_errors_leave_equipment_unchanged(
     client, method, path, payload, message
 ):
-    before = success(client.get(BASE + "/list"))
+    before = success(client.get(BASE))
     response = client.request(method, BASE + path, json=payload)
     assert response.status_code == 200
     assert response.json() == {"code": 500, "message": message, "data": None}
-    assert success(client.get(BASE + "/list")) == before
+    assert success(client.get(BASE)) == before
 
 
 @pytest.mark.parametrize(
     ("method", "path", "payload"),
     [
-        ("POST", "/create", {"name": "显微镜"}),
-        ("POST", "/create", {"lab_id": 11}),
-        ("PUT", "/update/21", {"status": 2}),
-        ("DELETE", "/delete/not-an-id", None),
+        ("POST", "", {"name": "显微镜"}),
+        ("POST", "", {"lab_id": 11}),
+        ("PUT", "/21", {"status": 2}),
+        ("DELETE", "/not-an-id", None),
     ],
 )
 def test_invalid_request(client, method, path, payload):

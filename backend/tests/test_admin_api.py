@@ -15,7 +15,7 @@ from app.models.user import User
 from app.utils import jwt
 from app.utils.password import hash_password
 
-LIST_URL = "/api/admin/list"
+LIST_URL = "/api/users"
 TEST_PASSWORD = "test-only-password"
 
 
@@ -56,7 +56,7 @@ def client(tmp_path, monkeypatch):
 
 def login(client, username):
     response = client.post(
-        "/api/auth/login", json={"username": username, "password": TEST_PASSWORD}
+        "/api/sessions", json={"username": username, "password": TEST_PASSWORD}
     )
     assert response.status_code == 200 and response.json()["code"] == 200
     return {"Authorization": f"Bearer {response.json()['data']['token']}"}
@@ -103,7 +103,7 @@ def test_admin_list(client, params, total, usernames):
     assert all("password" not in row for row in page["list"])
 
 
-NEW_URL = "/api/admin/new"
+NEW_URL = "/api/users"
 NEW_USER = {"username": "new-student", "password": TEST_PASSWORD, "name": "新学生"}
 UPDATE = {"name": "新昵称", "role": "admin", "status": 0}
 
@@ -132,12 +132,12 @@ def test_admin_create_update_delete(client):
     uid = created["id"]
 
     updated = success(
-        client.put(f"/api/admin/update/{uid}", headers=headers, json=UPDATE)
+        client.put(f"/api/users/{uid}", headers=headers, json=UPDATE)
     )
     assert updated == {**created, **UPDATE}
     assert find_users(client, headers, NEW_USER["username"]) == [updated]
 
-    assert success(client.delete(f"/api/admin/delete/{uid}", headers=headers)) is None
+    assert success(client.delete(f"/api/users/{uid}", headers=headers)) is None
     assert find_users(client, headers, NEW_USER["username"]) == []
 
 
@@ -152,8 +152,8 @@ def test_create_with_only_required_fields(client):
     ("method", "path", "payload", "message"),
     [
         ("POST", NEW_URL, {**NEW_USER, "username": "bob"}, "账号已存在"),
-        ("PUT", "/api/admin/update/999", UPDATE, "用户不存在"),
-        ("DELETE", "/api/admin/delete/999", None, "用户不存在"),
+        ("PUT", "/api/users/999", UPDATE, "用户不存在"),
+        ("DELETE", "/api/users/999", None, "用户不存在"),
     ],
 )
 def test_admin_write_business_errors(client, method, path, payload, message):
@@ -167,7 +167,7 @@ def test_admin_write_business_errors(client, method, path, payload, message):
 def test_admin_cannot_delete_self(client):
     headers = login(client, "manager")
     [manager] = find_users(client, headers, "manager")
-    response = client.delete(f"/api/admin/delete/{manager['id']}", headers=headers)
+    response = client.delete(f"/api/users/{manager['id']}", headers=headers)
     assert response.status_code == 200
     assert response.json() == {
         "code": 500,
@@ -181,8 +181,8 @@ def test_admin_cannot_delete_self(client):
     ("method", "path", "payload"),
     [
         ("POST", NEW_URL, NEW_USER),
-        ("PUT", "/api/admin/update/2", UPDATE),
-        ("DELETE", "/api/admin/delete/2", None),
+        ("PUT", "/api/users/2", UPDATE),
+        ("DELETE", "/api/users/2", None),
     ],
 )
 @pytest.mark.parametrize("actor", [None, "bob"], ids=["anonymous", "student"])
@@ -197,7 +197,7 @@ def test_write_requires_admin(client, actor, method, path, payload):
     ("path", "method", "payload"),
     [
         (NEW_URL, "POST", {**NEW_USER, "role": "invalid"}),
-        ("/api/admin/update/2", "PUT", {**UPDATE, "status": 9}),
+        ("/api/users/2", "PUT", {**UPDATE, "status": 9}),
     ],
 )
 def test_write_rejects_invalid_enums(client, path, method, payload):

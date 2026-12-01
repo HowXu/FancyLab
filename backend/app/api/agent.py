@@ -10,7 +10,7 @@ from app.utils.jwt_auth import get_current_user
 
 router = APIRouter(prefix="/agent", tags=["Agent问答"])
 
-@router.post("/chat")
+@router.post("/replies")
 def chat(
         data: ChaeRequest,
         _: Annotated[User,Depends(get_current_user)]

@@ -3,7 +3,7 @@ import request from '@/utils/request'
 
 export function getUserInfoApi() {
     return request<UserInfoResult, UserInfoResult>({
-        url: '/api/me/info',
+        url: '/api/me',
         method: 'get'
     })
 }
@@ -11,7 +11,7 @@ export function getUserInfoApi() {
 
 export function updateUserInfoApi(data: UpdateUserInfoRequest) {
     return request<UserInfoResult, UserInfoResult, UpdateUserInfoRequest>({
-        url: '/api/me/update',
+        url: '/api/me',
         method: 'put',
         data: data
     })

@@ -3,7 +3,7 @@ import request from "@/utils/request";
 
 export function loginApi(data: LoginData) {
     return request<LoginResult, LoginResult, LoginData>({
-        url: '/api/auth/login',
+        url: '/api/sessions',
         method: 'POST',
         data: data
     })
@@ -11,7 +11,7 @@ export function loginApi(data: LoginData) {
 
 export function registerApi(data: RegisterData) {
     return request<EmptyResult, EmptyResult, RegisterData>({
-        url: '/api/auth/register',
+        url: '/api/registrations',
         method: 'POST',
         data: data
     })

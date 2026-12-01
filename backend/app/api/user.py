@@ -13,7 +13,7 @@ from app.utils.jwt_auth import get_current_user
 router = APIRouter(prefix="/me", tags=["用户接口"])
 
 
-@router.get("/info")
+@router.get("")
 def get_user_info(current_user: Annotated[User, Depends(get_current_user)]):
     return {
         "code": 200,
@@ -22,7 +22,7 @@ def get_user_info(current_user: Annotated[User, Depends(get_current_user)]):
     }
 
 
-@router.put("/update")
+@router.put("")
 def update_user_info(
     data: UserUpdateRequest,
     cur: Annotated[User, Depends(get_current_user)],

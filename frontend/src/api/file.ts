@@ -6,7 +6,7 @@ export function uploadFileApi(file: File) {
     const formData = new FormData()
     formData.append('file', file)
     return service<UploadFileResult, UploadFileResult, FormData>({
-        url: '/api/files/upload',
+        url: '/api/files',
         method: 'POST',
         data: formData
     })

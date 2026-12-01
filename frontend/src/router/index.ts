@@ -42,6 +42,11 @@ const router = createRouter({
                     component: () => import('@/views/Lab.vue'),
                 },
                 {
+                    path: 'agent',
+                    name: 'Agent',
+                    component: () => import('@/views/Agent.vue'),
+                },
+                {
                     path: 'equipment',
                     name: 'Equipment',
                     component: () => import('@/views/Equipment.vue'),

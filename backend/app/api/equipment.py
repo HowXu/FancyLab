@@ -16,7 +16,7 @@ from app.utils.jwt_auth import get_current_admin, get_current_user
 router = APIRouter(prefix="/equipment", tags=["实验室设备信息接口"])
 
 
-@router.get("/list")
+@router.get("")
 def get_equipment_list(
     _: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
@@ -31,7 +31,7 @@ def get_equipment_list(
     return Response.success(data=res)
 
 
-@router.post("/create")
+@router.post("")
 def create_equipment(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
@@ -41,7 +41,7 @@ def create_equipment(
     return Response.success(data=res)
 
 
-@router.put("/update/{equipment_id}")
+@router.put("/{equipment_id}")
 def update_equipment(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],
@@ -52,7 +52,7 @@ def update_equipment(
     return Response.success(data=res)
 
 
-@router.delete("/delete/{equipment_id}")
+@router.delete("/{equipment_id}")
 def delete_equipment(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],

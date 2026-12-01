@@ -10,7 +10,7 @@ from app.schemas.reservation import ReservationCreateRequest
 from app.services import reservation_service
 from app.utils.jwt_auth import get_current_admin, get_current_user
 
-router = APIRouter(prefix="/reservation", tags=["预约"])
+router = APIRouter(prefix="/reservations", tags=["预约"])
 
 
 @router.post("")
@@ -31,7 +31,7 @@ from app.models.user import User
 from app.schemas.reservation import AuditReservationRequest, ReservationCreateRequest
 
 
-@router.get("/list")
+@router.get("")
 def get_reservation_page_list(
     cur: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
@@ -45,7 +45,7 @@ def get_reservation_page_list(
     return Response.success(data=res)
 
 
-@router.put("/cancel/{reservation_id}")
+@router.put("/{reservation_id}/cancellation")
 def cancel_reservation(
     cur: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
@@ -55,7 +55,7 @@ def cancel_reservation(
     return Response.success()
 
 
-@router.put("/audit/{reservation_id}")
+@router.put("/{reservation_id}/review")
 def audit_reservation(
     _: Annotated[User, Depends(get_current_admin)],
     db: Annotated[Session, Depends(get_db)],

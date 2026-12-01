@@ -48,7 +48,7 @@ def make_account():
 
 
 def login_headers(api, credentials):
-    response = api.post("/api/auth/login", json=credentials)
+    response = api.post("/api/sessions", json=credentials)
     assert response.status_code == 200
     body = response.json()
     assert body["code"] == 200, body["message"]
@@ -64,7 +64,7 @@ def test_each_token_returns_its_own_profile(api, make_account):
         )
 
     for role, user_id, username, headers in sessions:
-        response = api.get("/api/user/info", headers=headers)
+        response = api.get("/api/me", headers=headers)
         assert response.status_code == 200
         assert response.json() == {
             "code": 200,
@@ -89,7 +89,7 @@ def test_banned_account_cannot_log_in(api, make_account, correct_password, messa
     _, credentials = make_account(status=0)
     if not correct_password:
         credentials["password"] = "incorrect"
-    response = api.post("/api/auth/login", json=credentials)
+    response = api.post("/api/sessions", json=credentials)
     assert response.status_code == 200
     assert response.json() == {"code": 500, "message": message, "data": None}
 
@@ -102,7 +102,7 @@ def test_account_change_revokes_access_with_existing_token(
 ):
     user_id, credentials = make_account()
     headers = login_headers(api, credentials)
-    before = api.get("/api/user/info", headers=headers)
+    before = api.get("/api/me", headers=headers)
     assert before.status_code == 200
     assert before.json()["data"]["id"] == user_id
 
@@ -112,6 +112,6 @@ def test_account_change_revokes_access_with_existing_token(
         else:
             db.execute(delete(User).where(User.id == user_id))
 
-    after = api.get("/api/user/info", headers=headers)
+    after = api.get("/api/me", headers=headers)
     assert after.status_code == 401
     assert after.json() == {"code": 401, "message": message, "data": None}

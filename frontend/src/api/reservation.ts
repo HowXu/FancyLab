@@ -9,7 +9,7 @@ import service from '@/utils/request'
 
 export function createReservationApi(data: ReservationCreateRequest) {
     return service<EmptyResult, EmptyResult>({
-        url: '/api/reservation',
+        url: '/api/reservations',
         method: 'post',
         data,
     })
@@ -21,7 +21,7 @@ export function getReservationPageListApi(params: ReservationPageListRequest) {
         ReservationPageListResponse,
         ReservationPageListRequest
     >({
-        url: '/api/reservation/list',
+        url: '/api/reservations',
         method: 'GET',
         params,
     })
@@ -29,14 +29,14 @@ export function getReservationPageListApi(params: ReservationPageListRequest) {
 
 export function cancelReservationApi(id: number) {
     return service<EmptyResult, EmptyResult>({
-        url: `/api/reservation/cancel/${id}`,
+        url: `/api/reservations/${id}/cancellation`,
         method: 'PUT',
     })
 }
 
 export function auditReservationApi(id: number, req: AuditReservationRequest) {
     return service<EmptyResult, EmptyResult>({
-        url: `/api/reservation/audit/${id}`,
+        url: `/api/reservations/${id}/review`,
         method: 'PUT',
         data: req,
     })

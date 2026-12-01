@@ -4,7 +4,7 @@ import service from "@/utils/request";
 
 export function getUserPageListApi(param: UserPageListRequest) {
     return service<UserPageListResponse, UserPageListResponse, UserPageListRequest>({
-        url: '/api/admin/list',
+        url: '/api/users',
         method: 'GET',
         params: param
     })
@@ -14,7 +14,7 @@ export function getUserPageListApi(param: UserPageListRequest) {
  */
 export function createUserApi(data: AdminCreateUserRequest) {
     return service<UserInfoResult, UserInfoResult, AdminCreateUserRequest>({
-        url: '/api/admin/new',
+        url: '/api/users',
         method: 'post',
         data
     })
@@ -25,7 +25,7 @@ export function createUserApi(data: AdminCreateUserRequest) {
  */
 export function updateUserApi(userId: number, data: AdminUserUpdateRequest) {
     return service<UserInfoResult, UserInfoResult, AdminUserUpdateRequest>({
-        url: `/api/admin/update/${userId}`,
+        url: `/api/users/${userId}`,
         method: 'put',
         data
     })
@@ -36,7 +36,7 @@ export function updateUserApi(userId: number, data: AdminUserUpdateRequest) {
  */
 export function deleteUserApi(userId: number) {
     return service<EmptyResult,EmptyResult>({
-        url: `/api/admin/delete/${userId}`,
+        url: `/api/users/${userId}`,
         method: 'delete'
     })
 }

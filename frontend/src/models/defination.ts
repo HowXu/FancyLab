@@ -249,3 +249,18 @@ export interface ReservationPageListResponse {
 export interface AuditReservationRequest {
     status: 1 | 2
 }
+
+export interface ChatMessage {
+    role: 'user' | 'assistant'
+    content: string
+}
+
+export interface ChatRequest {
+    messages: ChatMessage[]
+}
+
+export interface ChatResult {
+    code: number
+    message: string
+    data: (ChatMessage & { role: 'assistant' }) | null
+}
