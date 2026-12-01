@@ -1,64 +1,105 @@
+import hashlib
+import logging
+from contextlib import contextmanager
+from functools import lru_cache
+from threading import Lock
 from typing import cast
 
-import chromadb
-from chromadb.api.models.Collection import Collection
-from chromadb.api.types import Embeddable
-from chromadb.utils import embedding_functions
+import httpx
 
-from app.config import BASE_DIR
+from app import config
+from app.services.kb_rank import bm25, read_chunks, rrf
+from app.services.siliconflow import SiliconFlow
 
-_embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
-    model_name="BAAI/bge-small-zh-v1.5"
-)
-
-DATA_DIR = BASE_DIR / "data"
-KB_DIR = DATA_DIR / "kb"
-CHROMA_DIR = DATA_DIR / "chroma"
-client = chromadb.PersistentClient(path=str(CHROMA_DIR))
-_collection: Collection = client.get_or_create_collection(
-    name="lab_kb",
-    embedding_function=cast(chromadb.EmbeddingFunction[Embeddable], _embedding_fn),
-)
+KB_DIR = config.BASE_DIR / "data" / "kb"
+_remote: SiliconFlow | None = None
+_local_lock = Lock()
+log = logging.getLogger(__name__)
 
 
-# never be None
-def get_local_collection() -> Collection:
-    global _collection
-    KB_DIR.mkdir(parents=True, exist_ok=True)
-    CHROMA_DIR.mkdir(parents=True, exist_ok=True)
-    # 初始化
-    if _collection.count() == 0:
-        ids = []
-        docs = []
-        metas = []
-        for path in sorted(KB_DIR.glob("*.md")):
-            text = path.read_text(encoding="utf-8").strip()
-            if not text:
-                continue
-            docs.append(text)
-            ids.append(path.stem)
-            metas.append({"source": path.name})
-        if docs:
-            _collection.add(ids=ids, documents=docs, metadatas=metas)
-    return _collection
+# 半自动创建和清理释放的http客户端
+@contextmanager
+def retrieval_client():
+    global _remote
+    if config.KB_SEARCH_MODE == "local" or not config.FLOW_KEY:
+        yield
+        return
+    with httpx.Client(
+        base_url="https://api.siliconflow.cn/v1/",
+        headers={"Authorization": f"Bearer {config.FLOW_KEY}"},
+        timeout=httpx.Timeout(5, connect=2, pool=1),
+        limits=httpx.Limits(max_connections=16, max_keepalive_connections=8),
+    ) as http:
+        _remote = SiliconFlow(http)
+        try:
+            yield
+        finally:
+            _remote = None
+
+# 使用python原生lru缓存collection
+@lru_cache(maxsize=1)
+def get_local_collection():
+    import chromadb
+    from chromadb.api.types import Embeddable, EmbeddingFunction
+    from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+
+    client = chromadb.PersistentClient(path=str(config.BASE_DIR / "data" / "chroma"))
+    model = SentenceTransformerEmbeddingFunction(model_name="BAAI/bge-small-zh-v1.5")
+    return client.get_or_create_collection(
+        "lab_kb_rules", embedding_function=cast(EmbeddingFunction[Embeddable], model)
+    )
 
 
-def local_search(keyword: str):
-    col = get_local_collection()
-    if col.count() == 0:
+def local_search(keyword: str) -> str:
+    # 全部分片
+    docs = read_chunks(KB_DIR)
+    if not docs or not keyword.strip():
         return ""
-    limit = min(5, col.count())
-    res = col.query(query_texts=[keyword], n_results=limit)
-    docs = (res.get("documents") or [[]])[0]
-    metas = (res.get("metadatas") or [[]])[0]
-    distances = (res.get("distances") or [[]])[0]
+    # 带锁且有缓存的本地rag知识库查询
+    with _local_lock:
+        col = get_local_collection()
+        # 缓存查询
+        stored = set(col.get(include=[])["ids"])
+        # 当前知识库的指纹计算
+        current = {hashlib.sha256(d.encode()).hexdigest(): d for d in docs}
+        # 缺少的知识片段
+        missing = [k for k in current if k not in stored]
+        if missing:
+            # 新增
+            col.add(ids=missing, documents=[current[k] for k in missing])
+        if stale := stored - current.keys():
+            # 取差值，删除已经过时的内容
+            col.delete(ids=list(stale))
+        # 在这里启动查询
+        found = col.query(query_texts=[keyword], n_results=min(2, len(docs)))
+        return "\n\n".join((found.get("documents") or [[]])[0])
 
-    score_parts = []
-    for doc, meta, dis in zip(docs, metas, distances):
-        # 官方的计算分数函数
-        score = 1 / (1 + dis)
-        name = meta.get("source") or ""
-        score_parts.append({"score": score, "content": f"[{name}]\n{doc}"})
-    score_parts.sort(key=lambda x: x["score"], reverse=True)
-    final = [item["content"] for item in score_parts[:2]]
-    return "\n\n".join(final)
+# search的统一封装 作为
+def search(question: str) -> str:
+    question = question.strip()
+    if not question:
+        return ""
+    if config.KB_SEARCH_MODE == "local":
+        return local_search(question)
+    docs = read_chunks(KB_DIR)
+    if not docs:
+        return ""
+    # 进行ranking
+    ranking = bm25(question, docs)
+    if _remote is not None:
+        # 先进行嵌入API搜寻，再进行rerank
+        stage = "embeddings"
+        try:
+            ranking = rrf(ranking, _remote.dense_rank(question, docs))
+            stage = "rerank"
+            order = _remote.rerank(question, [docs[i] for i in ranking])
+            ranking = [ranking[i] for i in order]
+        except (httpx.HTTPError, ValueError, TimeoutError) as exc:
+            # Never log the Authorization header, question or document contents.
+            status = (
+                exc.response.status_code
+                if isinstance(exc, httpx.HTTPStatusError)
+                else type(exc).__name__
+            )
+            log.warning("KB %s unavailable (%s); using prior ranking", stage, status)
+    return "\n\n".join(docs[i] for i in ranking[:2])

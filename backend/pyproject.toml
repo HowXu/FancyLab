@@ -4,22 +4,26 @@ version = "0.1.0"
 requires-python = ">=3.13.0"
 dependencies = [
     "bcrypt>=5.0.0",
-    "chromadb>=1.5.9",
     "cryptography>=50.0.2",
     "dotenv>=0.9.9",
     "fastapi>=0.165.0",
+    "httpx>=0.29.0",
     "openai>=3.61.0",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
     "pymysql>=1.2.4",
     "python-multipart>=0.0.34",
-    "sentence-transformers>=6.3.0",
     "sqlalchemy>=2.1.9",
     "uvicorn>=0.54.0",
 ]
 
+[project.optional-dependencies]
+local = [
+    "chromadb>=1.5.9",
+    "sentence-transformers>=6.3.0",
+]
+
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]

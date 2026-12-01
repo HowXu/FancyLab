@@ -28,7 +28,10 @@ load_dotenv(verbose=True, dotenv_path=BASE_DIR / ".env.key")
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 AGENT_KEY = os.environ["AGENT_KEY"]
-FLOW_KEY = os.environ["FLOW_KEY"]
+FLOW_KEY = os.getenv("FLOW_KEY", "")
+KB_SEARCH_MODE = os.getenv("KB_SEARCH_MODE", "remote")
+if KB_SEARCH_MODE not in {"local", "remote"}:
+    raise ValueError("KB_SEARCH_MODE must be local or remote")
 JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
 JWT_EXPIRE_HOURS: int = int(os.environ["JWT_EXPIRE_HOURS"])
 JWT_ALGORITHM = os.environ["JWT_ALGORITHM"]

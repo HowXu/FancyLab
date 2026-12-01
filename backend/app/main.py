@@ -20,14 +20,18 @@ from app.models.equipment import Equipment
 from app.models.lab import Lab
 from app.models.reservation import Reservation
 from app.models.user import User
-from app.services import reservation_service
+from app.services import kb_service, reservation_service
 
 
 @asynccontextmanager
 async def lifeCycle(app: FastAPI):
-    task = asyncio.create_task(reservation_service.run_expire_scan())
-    yield
-    task.cancel()
+    # 额外添加一个life cycle
+    with kb_service.retrieval_client():
+        task = asyncio.create_task(reservation_service.run_expire_scan())
+        try:
+            yield
+        finally:
+            task.cancel()
 
 
 app = FastAPI(lifespan=lifeCycle)
