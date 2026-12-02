@@ -46,28 +46,3 @@ def test_login_requires_both_fields(payload):
     assert body["code"] == 422
     assert isinstance(body["message"], str) and body["message"]
     assert body["data"] is None
-
-
-def test_login_then_get_user_info():
-    login = httpx.post(
-        f"{BASE_URL}/api/sessions", json={"username": "s1", "password": "s1"}
-    )
-
-    assert login.status_code == 200
-    body = login.json()
-    assert body["code"] == 200, body["message"]
-    token = body["data"]["token"]
-
-    # with jwt token
-    info = httpx.get(
-        f"{BASE_URL}/api/me", headers={"Authorization": f"Bearer {token}"}
-    )
-
-    assert info.status_code == 200
-    body = info.json()
-    assert body["code"] == 200
-    assert body["data"]["username"] == "s1"
-    assert body["data"]["role"] == "student"
-    assert body["data"]["status"] == 1
-    assert body["data"] == login.json()["data"]["user"]
-    assert "password" not in body["data"]

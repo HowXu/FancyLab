@@ -136,7 +136,7 @@ def test_chat_retrieves_only_last_question_and_keeps_evidence_out_of_system(
     monkeypatch,
 ):
     from unittest.mock import Mock
-    from app.schemas.agent import ChaeRequest
+    from app.schemas.agent import ChatRequest
     from app.services import agent_service
 
     retrieval = Mock(return_value="[预约规则.md] 只有本人待审核预约可取消。")
@@ -146,7 +146,7 @@ def test_chat_retrieves_only_last_question_and_keeps_evidence_out_of_system(
         Mock(message=Mock(content="不能。", tool_calls=None))
     ]
     monkeypatch.setattr(agent_service, "getClient", lambda: client)
-    req = ChaeRequest.model_validate(
+    req = ChatRequest.model_validate(
         {
             "messages": [
                 {"role": "user", "content": "怎么预约？"},

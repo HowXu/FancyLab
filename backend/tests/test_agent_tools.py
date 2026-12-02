@@ -5,6 +5,7 @@ from unittest.mock import Mock
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage, ToolCall
 from openai.types.chat import ChatCompletionMessage
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -14,8 +15,9 @@ from app.common.exception import ServiceException
 from app.database import get_db
 from app.models.equipment import Equipment
 from app.models.lab import Lab
-from app.schemas.agent import ChaeRequest
+from app.schemas.agent import ChatRequest
 from app.services import agent_service as agent
+from app.services import graph_service
 from app.utils.jwt_auth import get_current_user
 
 
@@ -43,7 +45,7 @@ def model(monkeypatch):
 question = {"messages": [{"role": "user", "content": "光学室有哪些显微镜？"}]}
 
 
-def test_chat_route_looks_up_lab_then_equipment(tmp_path, model):
+def test_chat_route_looks_up_lab_then_equipment(tmp_path, monkeypatch):
     engine = create_engine(f"sqlite:///{tmp_path / 'agent.sqlite'}")
     Lab.__table__.create(engine)
     Equipment.__table__.create(engine)
@@ -71,12 +73,17 @@ def test_chat_route_looks_up_lab_then_equipment(tmp_path, model):
     app = FastAPI()
     app.include_router(router)
     app.dependency_overrides[get_db] = test_db
+    chat_model = Mock()
+    monkeypatch.setattr(graph_service, "ChatOpenAI", chat_model)
+    model = chat_model.return_value.bind_tools.return_value.invoke
     model.side_effect = [
-        reply(tool_calls=[call("lab", "list_open_labs", keywords="光学")]),
-        reply(
-            tool_calls=[call("eq", "list_lab_equipments", lab_id=11, keywords="显微镜")]
-        ),
-        reply(content="光学室登记了 3 台显微镜。"),
+        AIMessage(content="", tool_calls=[
+            ToolCall(id="lab", name="list_open_labs", args={"keywords": "光学"})
+        ]),
+        AIMessage(content="", tool_calls=[
+            ToolCall(id="eq", name="list_lab_equipments", args={"lab_id": 11, "keywords": "显微镜"})
+        ]),
+        AIMessage(content="光学室登记了 3 台显微镜。"),
     ]
     try:
         with TestClient(app) as api:
@@ -90,18 +97,12 @@ def test_chat_route_looks_up_lab_then_equipment(tmp_path, model):
             "content": "光学室登记了 3 台显微镜。",
         }
         assert model.call_count == 3
-        history = model.call_args.kwargs["messages"]
-        assert [m["role"] for m in history] == [
-            "system",
-            "user",
-            "assistant",
-            "tool",
-            "assistant",
-            "tool",
-        ]
+        history = model.call_args.args[0]
+        assert [m.type for m in history] == ["system", "human", "ai", "tool", "ai", "tool"]
+        assert "create_lab_reservation" in history[0].text
         for request, result in [(history[2], history[3]), (history[4], history[5])]:
-            assert request["tool_calls"][0]["id"] == result["tool_call_id"]
-        labs, devices = [json.loads(history[i]["content"]) for i in (3, 5)]
+            assert request.tool_calls[0]["id"] == result.tool_call_id
+        labs, devices = [json.loads(history[i].text) for i in (3, 5)]
         assert labs["total"] == 1 and [lab["id"] for lab in labs["labs"]] == [11]
         assert devices["total"] == 1 and [
             (d["id"], d["quantity"]) for d in devices["equipments"]
@@ -114,7 +115,7 @@ def test_tool_round_limit_forces_final_answer(model):
     model.side_effect = [
         reply(tool_calls=[call(str(i), "unknown")]) for i in range(3)
     ] + [reply(content="无法确认。")]
-    assert agent.chat(Mock(), ChaeRequest.model_validate(question)) == "无法确认。"
+    assert agent.chat(Mock(), ChatRequest.model_validate(question)) == "无法确认。"
     assert [req.kwargs["tool_choice"] for req in model.call_args_list] == [
         "auto",
         "auto",
@@ -136,7 +137,7 @@ def test_custom_call_rejected_before_any_tool_executes(model, monkeypatch):
         ]
     )
     with pytest.raises(ServiceException, match="不支持的工具调用类型"):
-        agent.chat(Mock(), ChaeRequest.model_validate(question))
+        agent.chat(Mock(), ChatRequest.model_validate(question))
     run_tool.assert_not_called()
 
 

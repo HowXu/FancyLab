@@ -5,7 +5,7 @@ from openai.types.chat import ChatCompletionFunctionToolParam
 from sqlalchemy.orm import Session
 from app import config
 from app.common.exception import ServiceException
-from app.schemas.agent import ChaeRequest, ChatMessage
+from app.schemas.agent import ChatRequest, ChatMessage
 from app.schemas.lab import LabStatus
 from app.services import kb_service, lab_service, equipment_service
 
@@ -70,7 +70,7 @@ def getClient():
     return OpenAI(api_key=config.AGENT_KEY, base_url=config.AGENT_URL)
 
 
-def chat(db: Session, data: ChaeRequest):
+def chat(db: Session, data: ChatRequest):
     if not data.messages:
         raise ServiceException("错误的请求")
     history = []

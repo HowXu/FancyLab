@@ -51,6 +51,13 @@ def get_local_collection():
     )
 
 
+# 预加载
+def warmup():
+    col = get_local_collection()
+    if col.count() > 0:
+        col.query(query_texts=["预热"], n_results=1)
+
+
 def local_search(keyword: str) -> str:
     # 全部分片
     docs = read_chunks(KB_DIR)

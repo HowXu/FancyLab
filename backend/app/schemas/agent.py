@@ -6,5 +6,5 @@ class ChatMessage(BaseModel):
     content: str
 
 
-class ChaeRequest(BaseModel):
+class ChatRequest(BaseModel):
     messages: list[ChatMessage]

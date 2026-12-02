@@ -55,6 +55,27 @@ def login_headers(api, credentials):
     return {"Authorization": f"Bearer {body['data']['token']}"}
 
 
+def test_login_then_get_user_info(api, make_account):
+    user_id, credentials = make_account()
+    login = api.post("/api/sessions", json=credentials)
+    assert login.status_code == 200
+    body = login.json()
+    assert body["code"] == 200, body["message"]
+    session = body["data"]
+
+    info = api.get("/api/me", headers={"Authorization": f"Bearer {session['token']}"})
+    assert info.status_code == 200
+    body = info.json()
+    assert body["code"] == 200
+    profile = body["data"]
+    assert profile == session["user"]
+    assert profile["id"] == user_id
+    assert profile["username"] == credentials["username"]
+    assert profile["role"] == "student"
+    assert profile["status"] == 1
+    assert "password" not in profile
+
+
 def test_each_token_returns_its_own_profile(api, make_account):
     sessions = []
     for role in ("student", "admin"):
@@ -77,6 +98,7 @@ def test_each_token_returns_its_own_profile(api, make_account):
                 "status": 1,
                 "email": f"{username}@example.test",
                 "phone": None,
+                "avatar": None,
             },
         }
 
