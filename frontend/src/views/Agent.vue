@@ -37,8 +37,12 @@
                             lineHeight: '1.6',
                             boxShadow: '0 1px 2px rgba(0, 0, 0, 0.06)',
                         }"
-                        v-html="parseMarkdown(item.content)"
-                    ></div>
+                    >
+                        <div v-if="item.steps?.length || item.error" class="agent-status" role="status">
+                            {{ item.error || (item.steps && item.steps[item.steps.length - 1]) }}
+                        </div>
+                        <div v-if="item.content" v-html="parseMarkdown(item.content)"></div>
+                    </div>
                 </div>
             </div>
 
@@ -58,13 +62,15 @@
 </template>
 
 <script setup lang="ts">
-import { chatApi } from '@/api/agent'
+import { streamApi } from '@/api/stream'
 import type { ChatMessage } from '@/models/defination'
 import { ref, reactive, nextTick } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify' // 过滤危险的 HTML，防止 XSS 攻击
 
-const messages = ref<ChatMessage[]>([
+type ViewMessage = ChatMessage & { steps?: string[]; error?: string }
+
+const messages = ref<ViewMessage[]>([
     {
         role: 'assistant',
         content:
@@ -86,16 +92,47 @@ const handleSend = async () => {
     const text = input.value.trim()
     if (!text || loading.value) return
     messages.value.push({ role: 'user', content: text })
+    const history = messages.value.filter(({ content }) => content).map(({ role, content }) => ({ role, content }))
+    const assistant = reactive({ role: 'assistant' as const, content: '', steps: ['正在连接…'], error: '' })
+    messages.value.push(assistant)
     input.value = ''
     loading.value = true
     scrollToBottom()
+    let finished = false
+    let pendingParagraph = false
     try {
-        const res = await chatApi({ messages: messages.value })
-        if (res.code === 200 && res.data != null) {
-            messages.value.push(res.data)
+        await streamApi({ messages: history }, (event) => {
+            if (finished) return
+        // 根据回调处理前端的文本渲染
+            switch (event.type) {
+                case 'status': assistant.steps.push(event.message); break
+                case 'tool_start': assistant.steps.push(event.label); break
+                case 'tool_end':
+                    assistant.steps.push(`${event.label}已完成`)
+                    pendingParagraph = assistant.content.length > 0
+                    break
+                case 'token':
+                    if (pendingParagraph && /[^\n]/.test(event.content)) {
+                        const trailing = assistant.content.match(/\n{1,2}$/)?.[0].length ?? 0
+                        const leading = event.content.match(/^\n{1,2}/)?.[0].length ?? 0
+                        assistant.content += '\n\n'.slice(trailing + leading)
+                        pendingParagraph = false
+                    }
+                    assistant.content += event.content
+                    break
+                case 'error': assistant.error = event.message; break
+                case 'done': break
+            }
+            if (event.type === 'done' || event.type === 'error') {
+                finished = true
+                assistant.steps.length = 0
+            }
             scrollToBottom()
-        }
+        })
+    } catch (err) {
+        if (!finished) assistant.error = err instanceof Error ? err.message : '响应中断，请重试'
     } finally {
+        assistant.steps.length = 0
         loading.value = false
     }
 }
@@ -120,9 +157,14 @@ const parseMarkdown = (text: string) => {
     grid-template-rows: minmax(0, 1fr);
 }
 
+.agent-status {
+    color: var(--el-text-color-secondary);
+    font-size: 13px;
+}
+
 .agent-page :deep(.el-card__body) {
     display: flex;
     flex-direction: column;
     min-height: 0;
 }
-</style>
+</style
