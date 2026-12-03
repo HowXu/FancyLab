@@ -4,7 +4,7 @@ services:
     environment:
       MYSQL_DATABASE: lab_agent
       MYSQL_USER: lab_user
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请先运行 ./start.sh}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在根目录.env中设置 MYSQL_PASSWORD}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     volumes:
       - mysql-data:/var/lib/mysql
@@ -34,8 +34,8 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      DATABASE_URL: mysql+pymysql://lab_user:${MYSQL_PASSWORD:?请先运行 ./start.sh}@mysql:3306/lab_agent?charset=utf8mb4
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?请先运行 ./start.sh}
+      DATABASE_URL: mysql+pymysql://lab_user:${MYSQL_PASSWORD:?请在根目录.env中设置MYSQL_PASSWORD}@mysql:3306/lab_agent?charset=utf8mb4
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?请在根目录.env中设置 JWT_SECRET_KEY}
       REDIS_URL: redis://redis:6379/0
     volumes:
       - uploads:/app/uploads
@@ -53,7 +53,7 @@ services:
       backend:
         condition: service_healthy
     environment:
-      MYSQL_PWD: ${MYSQL_PASSWORD:?请先运行 ./start.sh}
+      MYSQL_PWD: ${MYSQL_PASSWORD:?请在根目录.env中设置MYSQL_PASSWORD}
     volumes:
       - ./deploy/seed.sh:/seed.sh:ro
       - ./scripts/equipments_data.sql:/equipments_data.sql:ro
