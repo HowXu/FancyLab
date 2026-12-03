@@ -1,6 +1,6 @@
 <p align="center"><img src="./frontend/src/assets/imgs/logo.png" width="96" height="96" alt="FancyLab Logo"></p>
 <h1 align="center">FancyLab</h1>
-<p align="center">集成Agent的智能实验室预约系统</p>
+<p align="center">基于 LangGraph 与混合检索的实验室预约助手</p>
 <p align="center">
   <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3-42B883?logo=vuedotjs&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white">
