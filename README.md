@@ -39,9 +39,9 @@ Vue 前端通过 SSE 接收工具调用进度和回答片段，用 Marked 渲染
 | 前端 | Vue 3、TypeScript、Vue Router、Element Plus | 实验室目录、预约表单和管理页面。Axios 调用业务 API，原生 `fetch` 封装读取助手的流式响应。 |
 | 后端 | Python、FastAPI、Pydantic、REST API | 提供 HTTP 接口、校验请求和响应；使用 bcrypt 校验密码，JWT 标识登录用户。 |
 | 数据 | MySQL 8.4、SQLAlchemy、PyMySQL | 保存用户、实验室、设备和预约记录；MySQL 是预约与审核状态的准据。 |
-| 缓存与限流 | Redis 7、redis-py | 缓存实验室详情及实验室、设备分页。数据变更后刷新相应分页版本；登录失败则按账号计数，达到阈值后限流。 |
-| 助手与检索 | LangGraph、LangChain、BM25、向量检索、RAG | 编排查询和预约工具；从 Markdown 知识库选出规则片段。可选远程嵌入与重排，也可在本地使用 ChromaDB 和 Sentence Transformers。 |
-| 构建与部署 | Vite、pnpm、uv、Docker Compose、Nginx | 按锁文件安装依赖；Nginx 提供静态页面并反代 API，关闭代理缓冲以支持 SSE。 |
+| 缓存 | Redis 7、redis-py | 缓存实验室详情及实验室、设备分页。数据变更后刷新相应分页版本；登录失败则按账号计数，达到阈值后限流。 |
+| Agent | LangGraph、LangChain、BM25、向量检索、RAG | 编排查询和预约工具；从 Markdown 知识库选出规则片段。可选远程嵌入与重排，也可在本地使用 ChromaDB 和 Sentence Transformers。 |
+| Build | Vite、pnpm、uv、Docker Compose、Nginx | 按锁文件安装依赖；Nginx 提供静态页面并反代 API，关闭代理缓冲以支持 SSE。 |
 
 ## 运行和构建
 
