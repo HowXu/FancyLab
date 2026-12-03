@@ -84,6 +84,7 @@ def update_lab(db: Session, lab_id: int, data: LabUpdateRequest):
         setattr(lab, f, v)
     db.commit()
     db.refresh(lab)
+    redis_store.invalidate_pages("equipment")
     redis_store.invalidate_pages("labs")
     redis_store.call(redis_store.client.delete, f"{redis_store.PREFIX}lab:{lab_id}")
     return LabResponse.model_validate(lab)
@@ -95,6 +96,7 @@ def delete_lab(db: Session, lab_id: int) -> bool:
         raise ServiceException("实验室不存在")
     db.delete(lab)
     db.commit()
+    redis_store.invalidate_pages("equipment")
     redis_store.invalidate_pages("labs")
     redis_store.call(redis_store.client.delete, f"{redis_store.PREFIX}lab:{lab_id}")
     return True
