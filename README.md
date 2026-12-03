@@ -34,7 +34,7 @@ Vue 前端通过 SSE 接收工具调用进度和回答片段，用 Marked 渲染
 
 ## 技术栈
 
-| 类别 | 组件 | 在项目中的用途 |
+| 类别 | 组件 | 应用 |
 | --- | --- | --- |
 | 前端 | Vue 3、TypeScript、Vue Router、Element Plus | 实验室目录、预约表单和管理页面。Axios 调用业务 API，原生 `fetch` 封装读取助手的流式响应。 |
 | 后端 | Python、FastAPI、Pydantic、REST API | 提供 HTTP 接口、校验请求和响应；使用 bcrypt 校验密码，JWT 标识登录用户。 |
