@@ -1,5 +1,18 @@
 
+CREATE TABLE IF NOT EXISTS fancylab_seed_history (
+    version VARCHAR(32) PRIMARY KEY
+) ENGINE=InnoDB;
+
 START TRANSACTION;
+INSERT INTO fancylab_seed_history (version) VALUES ('demo-v1');
+
+INSERT INTO labs (name, description, capacity, open_time, close_time, status, create_time, update_time) VALUES
+('计算机实验室', '学生上机编程', 20, '08:00', '18:00', 1, NOW(), NOW());
+SET @computing = LAST_INSERT_ID();
+
+INSERT INTO labs (name, description, capacity, open_time, close_time, status, create_time, update_time) VALUES
+('电子实验室', '电路与信号实验', 20, '08:00', '18:00', 1, NOW(), NOW());
+SET @electronics = LAST_INSERT_ID();
 
 INSERT INTO labs (name, description, img, location, capacity, open_time, close_time, status, create_time, update_time) VALUES
 ('物理实验室', '物理实验室', NULL, NULL, 20, '08:00', '18:00', 1, NOW(), NOW());
@@ -26,15 +39,15 @@ INSERT INTO labs (name, description, img, location, capacity, open_time, close_t
 SET @software = LAST_INSERT_ID();
 
 INSERT INTO equipments (lab_id, name, description, img, spec, quantity, status, create_time, update_time) VALUES
-(1, 'RTX4090', '深度学习训练显卡', NULL, '24G 显存', 2, 1, NOW(), NOW()),
-(1, '开发主机', '学生上机编程', NULL, 'i7 / 32G / 1T SSD', 20, 1, NOW(), NOW()),
-(1, '投影仪', '讲课演示', NULL, '1080P', 1, 1, NOW(), NOW()),
-(1, '千兆交换机', '机房组网', NULL, '24 口', 1, 1, NOW(), NOW()),
+(@computing, 'RTX4090', '深度学习训练显卡', NULL, '24G 显存', 2, 1, NOW(), NOW()),
+(@computing, '开发主机', '学生上机编程', NULL, 'i7 / 32G / 1T SSD', 20, 1, NOW(), NOW()),
+(@computing, '投影仪', '讲课演示', NULL, '1080P', 1, 1, NOW(), NOW()),
+(@computing, '千兆交换机', '机房组网', NULL, '24 口', 1, 1, NOW(), NOW()),
 
-(2, '示波器', '电路波形观测', NULL, '100MHz 双通道', 8, 1, NOW(), NOW()),
-(2, '信号发生器', '信号源实验', NULL, 'DDS 60MHz', 6, 1, NOW(), NOW()),
-(2, '数字万用表', '电子测量', NULL, '4 位半', 10, 0, NOW(), NOW()),
-(2, '直流稳压电源', '电路供电', NULL, '30V 5A', 8, 1, NOW(), NOW()),
+(@electronics, '示波器', '电路波形观测', NULL, '100MHz 双通道', 8, 1, NOW(), NOW()),
+(@electronics, '信号发生器', '信号源实验', NULL, 'DDS 60MHz', 6, 1, NOW(), NOW()),
+(@electronics, '数字万用表', '电子测量', NULL, '4 位半', 10, 0, NOW(), NOW()),
+(@electronics, '直流稳压电源', '电路供电', NULL, '30V 5A', 8, 1, NOW(), NOW()),
 
 (@physics, '光学实验台', '几何光学实验', NULL, '1.2m 隔振台', 4, 1, NOW(), NOW()),
 (@physics, '氦氖激光器', '干涉衍射实验', NULL, '632.8nm', 2, 1, NOW(), NOW()),

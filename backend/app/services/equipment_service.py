@@ -9,6 +9,7 @@ from app.schemas.equipment import (
     EquipmentResponse,
     EquipmentUpdateRequest,
 )
+from app.services import redis_store
 
 
 def get_equipment_page_list(
@@ -19,6 +20,10 @@ def get_equipment_page_list(
     lab_id: int | None = None,
 ):
     """分页模糊查询列表"""
+    key = redis_store.page_key("equipment", page, page_size, keywords, lab_id)
+    cached = redis_store.call(redis_store.client.get, key) if key else None
+    if cached is not None:
+        return PageResponse.model_validate_json(cached)
     # select * from equipment where name like '%计算机%';
     query = db.query(Equipment)
     if lab_id:
@@ -37,7 +42,10 @@ def get_equipment_page_list(
         res = EquipmentResponse.model_validate(item)
         res.lab_name = item.lab.name if item.lab else None
         result.append(res)
-    return PageResponse(list=result, total=total)
+    result = PageResponse(list=result, total=total)
+    if key:
+        redis_store.call(redis_store.client.set, key, result.model_dump_json(), ex=45)
+    return result
 
 
 def create_equipment(db: Session, data: EquipmentCreateRequest):
@@ -52,6 +60,7 @@ def create_equipment(db: Session, data: EquipmentCreateRequest):
     db.add(equipment)
     db.commit()
     db.refresh(equipment)
+    redis_store.invalidate_pages("equipment")
     res = EquipmentResponse.model_validate(equipment)
     res.lab_name = equipment.lab.name if equipment.lab else None
     return res
@@ -84,6 +93,7 @@ def update_equipment(db: Session, equipment_id: int, data: EquipmentUpdateReques
         setattr(equipment, filed, value)
 
     db.commit()
+    redis_store.invalidate_pages("equipment")
     db.refresh(equipment)
     res = EquipmentResponse.model_validate(equipment)
     res.lab_name = equipment.lab.name if equipment.lab else None
@@ -97,3 +107,4 @@ def delete_equipment(db: Session, equipment_id: int):
         raise ServiceException(message="实验室设备不存在")
     db.delete(equipment)
     db.commit()
+    redis_store.invalidate_pages("equipment")

@@ -114,6 +114,11 @@ def test_no_key_or_no_documents(corpus, monkeypatch):
     assert not kb.search("预约")
 
 
+def test_remote_warmup_does_not_load_local_dependencies(corpus, monkeypatch):
+    monkeypatch.setattr(kb, "get_local_collection", lambda: pytest.fail("local model loaded"))
+    kb.warmup()
+
+
 def test_local_mode_does_not_open_remote_client(corpus, monkeypatch):
     monkeypatch.setattr(kb.config, "KB_SEARCH_MODE", "local")
     monkeypatch.setattr(kb, "local_search", lambda q: "local:" + q)

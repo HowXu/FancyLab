@@ -53,6 +53,8 @@ def get_local_collection():
 
 # 预加载
 def warmup():
+    if config.KB_SEARCH_MODE != "local":
+        return
     col = get_local_collection()
     if col.count() > 0:
         col.query(query_texts=["预热"], n_results=1)

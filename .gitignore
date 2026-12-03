@@ -41,6 +41,7 @@ __screenshots__/
 # Python bytecode cache
 __pycache__/
 
+/.env
 backend/.env.key
 backend/data/chroma
 backend/uploads/*
